@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>درسنامه | آپوژن</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]}};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-cml.min.js" defer></script>
+<style>
+@font-face{font-family:'BNazanin';src:url('/fonts/BNazanin.woff2') format('woff2'),url('/fonts/BNazanin.woff') format('woff'),url('/fonts/BNazanin.ttf') format('truetype');}
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f0f2f8;--sur:#fff;--sur2:#f8faff;--bdr:#e0e7f7;
+  --teal:#37DEC0;--navy:#1e3c72;--txt:#2c3e50;--muted:#7f8c8d;
+  --warn:#f39c12;--danger:#e74c3c;--green:#27ae60;--purple:#8e44ad;
+  --fs:17px;--lh:1.95;--hh:56px;
+}
+body.night{--bg:#141921;--sur:#1c2333;--sur2:#232c3e;--bdr:#2d3a52;--txt:#d0d8e8;--muted:#8899bb}
+body{background:var(--bg);color:var(--txt);font-family:'BNazanin','B Nazanin','Tahoma',sans-serif;font-size:var(--fs);line-height:var(--lh);min-height:100vh}
+
+/* ===== هدر موبایل-فرست ===== */
+.top-bar{position:sticky;top:0;z-index:200;background:var(--sur);border-bottom:1px solid var(--bdr);height:var(--hh);display:flex;align-items:center;padding:0 12px;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.06);flex-wrap:nowrap;overflow:hidden}
+.logo{font-size:1.1em;font-weight:bold;color:var(--navy);text-decoration:none;white-space:nowrap;flex-shrink:0}
+.logo span{color:var(--teal)}
+.lesson-title-top{flex:1;font-size:.78em;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px}
+.tb-btns{display:flex;gap:4px;flex-shrink:0}
+.tb-btn{background:none;border:1px solid var(--bdr);border-radius:7px;padding:4px 8px;cursor:pointer;font-size:.75em;color:var(--txt);transition:.2s;white-space:nowrap;font-family:inherit;display:flex;align-items:center;gap:3px}
+.tb-btn:hover,.tb-btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tb-btn.fav{color:var(--danger);border-color:var(--danger)}
+
+/* پیشرفت بالا */
+#rbar{position:fixed;top:0;left:0;height:3px;width:0%;background:linear-gradient(90deg,var(--teal),var(--navy));z-index:300;transition:width .1s}
+
+/* layout */
+.wrap{display:grid;grid-template-columns:230px 1fr 220px;gap:18px;max-width:1280px;margin:0 auto;padding:18px 16px;align-items:start}
+body.focus .wrap{grid-template-columns:1fr;max-width:820px}
+body.focus .snav,body.focus .mcol{display:none}
+
+/* کارت */
+.card{background:var(--sur);border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.05);border:1px solid var(--bdr)}
+.card h4{color:var(--navy);margin-bottom:10px;font-size:.85em;display:flex;align-items:center;gap:6px}
+
+/* TOC */
+.toc{list-style:none}
+.toc a{display:block;padding:5px 10px;border-radius:7px;text-decoration:none;color:var(--muted);font-size:.78em;transition:.15s;border-right:2px solid transparent}
+.toc a:hover,.toc a.on{background:var(--sur2);color:var(--navy);border-right-color:var(--teal)}
+.toc .h3{padding-right:16px}
+
+/* پیشرفت ring */
+.pring{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.pring svg{transform:rotate(-90deg)}
+.pring .track{stroke:var(--bdr);fill:none}
+.pring .fill{fill:none;stroke:var(--teal);stroke-linecap:round;transition:stroke-dashoffset .4s}
+.sbar{padding:8px 12px;border-radius:10px;font-size:.82em;font-weight:bold;text-align:center;margin-top:4px}
+.sbar-n{background:#f0f2f8;color:var(--muted)}
+.sbar-p{background:#fff8e1;color:#665000}
+.sbar-d{background:#e8f9f5;color:#1a5c47}
+
+/* ===== بدنه درس ===== */
+.lbody{background:var(--sur);border-radius:0 0 18px 18px;padding:0;box-shadow:0 2px 14px rgba(0,0,0,.07);border:1px solid var(--bdr);border-top:none;position:relative;}
+
+/* تصویر شاخص درس — بیرون از lbody */
+.hero-wrap{border-radius:18px 18px 0 0;overflow:hidden;border:1px solid var(--bdr);border-bottom:none;background:var(--sur)}
+.lesson-hero{width:100%;max-height:340px;object-fit:cover;display:block}
+.lesson-hero-placeholder{width:100%;height:180px;background:linear-gradient(135deg,var(--navy),#2a5298,var(--teal));display:flex;align-items:center;justify-content:center;font-size:4em}
+
+/* متا زیر تصویر — وسط‌چین */
+.lesson-meta-bar{background:var(--sur);border:1px solid var(--bdr);border-top:none;border-bottom:none;padding:20px 28px;text-align:center}
+.lesson-meta-bar .bc{font-size:.76em;color:var(--muted);margin-bottom:6px}
+.lesson-meta-bar h1{font-size:1.5em;color:var(--navy);margin-bottom:8px}
+.lesson-meta-bar .meta-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:.8em;color:var(--muted)}
+.lesson-meta-bar .tags-row{margin-top:8px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+
+/* واترمارک */
+.wmlayer{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:6;overflow:hidden;border-radius:0 0 18px 18px}
+.wm{position:absolute;color:rgba(30,60,114,.07);font-size:12px;transform:rotate(-35deg);white-space:nowrap;font-weight:bold;user-select:none;-webkit-user-select:none;font-family:Arial,sans-serif;letter-spacing:.5px;line-height:1}
+
+.lcontent{padding:28px 36px;font-family:'BNazanin','B Nazanin','Tahoma',sans-serif;position:relative;z-index:7}
+.lcontent h1{font-size:1.65em;color:var(--navy);margin-bottom:8px}
+.lcontent h2{font-size:1.25em;color:var(--navy);margin:28px 0 10px;padding-bottom:5px;border-bottom:2px solid var(--bdr)}
+.lcontent h2::before{content:'';display:inline-block;width:4px;height:.85em;background:var(--teal);border-radius:2px;margin-left:8px;vertical-align:middle}
+.lcontent h3{font-size:1.06em;color:var(--navy);margin:18px 0 7px}
+.lcontent p{margin-bottom:12px;text-align:justify}
+.lcontent ul,.lcontent ol{padding-right:22px;margin-bottom:12px}
+.lcontent li{margin-bottom:5px}
+.lcontent img{max-width:100%;border-radius:10px;margin:12px auto;display:block}
+.lcontent table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.88em}
+.lcontent th{background:var(--navy);color:#fff;padding:9px;text-align:center}
+.lcontent td{padding:8px;text-align:center;border-bottom:1px solid var(--bdr)}
+.lcontent tr:nth-child(even) td{background:var(--sur2)}
+
+/* باکس ها */
+.box-note,.box-warn,.box-danger,.box-info{border-radius:12px;padding:14px 18px;margin:14px 0;border-right:5px solid}
+.box-note{background:#e8f9f5;color:#1a5c47;border-color:var(--teal)}
+.box-warn{background:#fff8e1;color:#665000;border-color:var(--warn)}
+.box-danger{background:#fdecea;color:#7b1a1a;border-color:var(--danger)}
+.box-info{background:#e8f0fe;color:#1a3a7a;border-color:var(--navy)}
+.box-note strong,.box-warn strong,.box-danger strong,.box-info strong{display:block;margin-bottom:5px;font-size:.88em}
+body.night .box-note{background:#1b3a30;color:#7de8c8}
+body.night .box-warn{background:#332700;color:#f8cc7a}
+body.night .box-danger{background:#3a1515;color:#f5a0a0}
+body.night .box-info{background:#192240;color:#9ab4f0}
+
+/* تمرین */
+.practice-block{background:var(--sur2);border:1.5px solid var(--bdr);border-radius:12px;padding:14px;margin:16px 0}
+.practice-block .pq{font-weight:bold;margin-bottom:8px;color:var(--navy)}
+.pans{display:none;margin-top:10px;padding:10px;background:var(--sur);border-radius:8px;border-right:3px solid var(--green);color:#1a5c47}
+.pans.show{display:block}
+.show-ans-btn{background:var(--teal);border:none;color:#fff;padding:6px 16px;border-radius:20px;cursor:pointer;font-family:inherit;font-size:.85em}
+
+/* هایلایت */
+.hl-y{background:rgba(255,220,0,.45);border-radius:2px;padding:0 1px}
+.hl-g{background:rgba(39,174,96,.28);border-radius:2px;padding:0 1px}
+.hl-p{background:rgba(231,76,60,.2);border-radius:2px;padding:0 1px}
+
+/* toolbar انتخاب */
+#stb{display:none;position:fixed;background:var(--navy);border-radius:10px;padding:5px 8px;gap:4px;z-index:600;box-shadow:0 4px 16px rgba(0,0,0,.3);transform:translateX(50%)}
+#stb.on{display:flex}
+#stb button{background:none;border:none;color:#fff;cursor:pointer;font-size:.75em;padding:3px 7px;border-radius:5px;font-family:inherit}
+#stb button:hover{background:rgba(255,255,255,.15)}
+
+/* رسانه */
+.media{background:var(--sur2);border-radius:12px;padding:12px;margin:12px 0;border:1px solid var(--bdr)}
+.media video,.media audio{width:100%;border-radius:8px;outline:none}
+.media-lbl{font-weight:bold;margin-bottom:7px;font-size:.84em;color:var(--navy)}
+
+/* ===== بخش های رنگی بعد از محتوا ===== */
+/* فلش کارت */
+.fc-card{background:linear-gradient(135deg,#e0f7f3,#c8f0e8);border-radius:16px;padding:18px 20px;margin-top:20px;border:2px solid var(--teal);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.fc-card-icon{font-size:2.2em;flex-shrink:0}
+.fc-card-info{flex:1}
+.fc-card-info h4{color:var(--navy);margin-bottom:3px;font-size:.95em}
+.fc-card-info p{font-size:.8em;color:var(--muted)}
+.fc-btn{background:var(--teal);border:none;color:var(--navy);font-weight:bold;padding:10px 20px;border-radius:20px;cursor:pointer;font-family:inherit;font-size:.86em;text-decoration:none;display:inline-block;transition:.2s;white-space:nowrap}
+.fc-btn:hover{opacity:.85;transform:translateY(-1px)}
+.fc-lock{background:linear-gradient(135deg,#fff8e1,#fff3cd);border-radius:14px;padding:14px 18px;margin-top:16px;border:1.5px solid #f5d08a;display:flex;align-items:center;gap:10px;font-size:.84em;color:#665000}
+
+/* تست */
+.quiz-sec{background:linear-gradient(135deg,#f3e8ff,#ead5ff);border-radius:16px;padding:20px;margin-top:20px;border:2px solid var(--purple)}
+.quiz-sec h4{color:var(--purple);margin-bottom:10px}
+.quiz-sec p{font-size:.82em;color:#5e2a8a;margin-bottom:12px}
+.quiz-q{background:var(--sur);border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid #d8b4fe}
+.quiz-qt{font-weight:bold;margin-bottom:9px;font-size:.88em;color:var(--navy)}
+.qopt{display:block;padding:7px 12px;border-radius:8px;cursor:pointer;transition:.15s;margin-bottom:3px;font-size:.84em}
+.qopt:hover{background:#f3e8ff}
+.qopt.ok{background:#e8f9f5;color:var(--green);font-weight:bold}
+.qopt.no{background:#fdecea;color:var(--danger)}
+
+/* جمع بندی */
+.sum-block{background:linear-gradient(135deg,#e8f9f5,#d4f5ed);border-radius:16px;padding:20px;margin-top:20px;border:2px solid var(--teal)}
+.sum-block h3{color:var(--navy);margin-bottom:12px}
+.sum-list{list-style:none}
+.sum-list li{padding:6px 0;border-bottom:1px solid rgba(55,222,192,.2);display:flex;gap:8px;align-items:flex-start}
+.sum-list li::before{content:'✦';color:var(--teal);flex-shrink:0;margin-top:3px}
+
+/* FAQ */
+.faq-i{border:1px solid #d8b4fe;border-radius:10px;margin-bottom:7px;overflow:hidden}
+.faq-q{padding:11px 14px;cursor:pointer;font-weight:bold;font-size:.86em;display:flex;justify-content:space-between;background:linear-gradient(90deg,#faf5ff,var(--sur))}
+.faq-q:hover{background:#f3e8ff}
+.faq-icon{transition:transform .3s;font-size:.8em}
+.faq-q.open .faq-icon{transform:rotate(180deg)}
+.faq-a{display:none;padding:12px 14px;border-top:1px solid #d8b4fe;font-size:.84em;line-height:1.8;color:var(--muted)}
+.faq-a.on{display:block}
+
+/* امتیاز */
+.star-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0}
+.star-row{display:flex;gap:5px;direction:ltr}
+.sbtn{background:none;border:none;cursor:pointer;font-size:2em;color:#e0e0e0;transition:color .12s,transform .12s;line-height:1;padding:2px}
+.sbtn:hover,.sbtn.hov,.sbtn.sel{color:var(--warn)}
+.sbtn.sel{transform:scale(1.12)}
+.slbl{font-size:.83em;color:var(--muted);min-height:20px}
+.ssub{background:var(--teal);border:none;color:var(--navy);font-weight:bold;padding:8px 24px;border-radius:20px;cursor:pointer;font-family:inherit;font-size:.88em;transition:.2s}
+.ssub:disabled{opacity:.45;cursor:default}
+.avg-stars{display:flex;gap:2px;direction:ltr;justify-content:center;font-size:1.1em}
+
+/* نظرات */
+.cm-i{padding:12px 0;border-bottom:1px solid var(--bdr)}
+.cm-meta{display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:.76em;color:var(--muted)}
+.cm-txt{font-size:.87em;line-height:1.8}
+.cm-form textarea{width:100%;padding:10px;border:1.5px solid var(--bdr);border-radius:10px;font-family:inherit;resize:vertical;min-height:75px;background:var(--sur2);color:var(--txt);font-size:.88em}
+.cm-form textarea:focus{outline:none;border-color:var(--teal)}
+
+/* درس بعدی */
+.next-card{background:linear-gradient(135deg,var(--navy),#2a5298);border-radius:16px;padding:18px 20px;margin-top:18px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.next-card h4{margin-bottom:3px;font-size:.92em}
+.next-card p{opacity:.72;font-size:.8em}
+.btn-next{background:var(--teal);border:none;color:var(--navy);font-weight:bold;padding:9px 20px;border-radius:20px;cursor:pointer;font-family:inherit;transition:.2s}
+
+/* دکمه */
+.btn{padding:8px 18px;border-radius:20px;border:none;cursor:pointer;font-family:inherit;font-size:.86em;transition:.2s;display:inline-flex;align-items:center;gap:5px}
+.btn-p{background:var(--teal);color:var(--navy);font-weight:bold}
+.btn-s{background:var(--sur2);color:var(--txt);border:1px solid var(--bdr)}
+.btn-v{background:var(--purple);color:#fff}
+.btn:hover{opacity:.85}
+
+/* تنظیمات */
+.rset{display:none;background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.rset.on{display:block}
+.rsr{display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:.84em;flex-wrap:wrap}
+.rsr label{min-width:85px;color:var(--muted)}
+.rsb{background:var(--sur2);border:1px solid var(--bdr);border-radius:7px;padding:4px 10px;cursor:pointer;font-size:.8em;font-family:inherit;transition:.2s}
+.rsb:hover,.rsb.hon{background:var(--navy);color:#fff;border-color:var(--navy)}
+input[type=range]{accent-color:var(--teal);flex:1;min-width:70px}
+
+/* toast */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(70px);background:var(--navy);color:#fff;padding:9px 20px;border-radius:28px;font-size:.84em;z-index:2000;transition:.3s;opacity:0;pointer-events:none;white-space:nowrap}
+.toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* tag / diff */
+.tag{display:inline-block;background:var(--sur2);border:1px solid var(--bdr);border-radius:20px;padding:2px 10px;font-size:.72em;color:var(--muted);margin:2px}
+.diff{padding:2px 10px;border-radius:20px;font-size:.72em;color:#fff;display:inline-block}
+.de{background:var(--green)}.dm{background:var(--warn)}.dh{background:var(--danger)}
+
+/* گزارش */
+.rmod{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;justify-content:center;align-items:center}
+.rmod.on{display:flex}
+.rinn{background:var(--sur);border-radius:14px;padding:22px;max-width:400px;width:92%}
+.rinn h3{margin-bottom:12px;color:var(--navy)}
+.rinn select,.rinn textarea{width:100%;padding:9px;border:1.5px solid var(--bdr);border-radius:9px;font-family:inherit;font-size:.88em;background:var(--sur2);color:var(--txt);margin-bottom:9px}
+
+/* ===== MOBILE ===== */
+@media(max-width:900px){
+  .wrap{grid-template-columns:1fr}
+  .snav,.mcol{display:none}
+  body.show-toc .snav{display:block;position:fixed;top:var(--hh);right:0;width:260px;height:calc(100vh - var(--hh));overflow-y:auto;z-index:150;box-shadow:-4px 0 20px rgba(0,0,0,.12)}
+}
+@media(max-width:600px){
+  .lcontent{padding:14px 12px}
+  .lcontent h1{font-size:1.25em}
+  .lcontent h2{font-size:1.08em}
+  .top-bar{padding:0 8px;gap:5px}
+  .lesson-title-top{display:none}
+  .tb-btn{padding:3px 6px;font-size:.7em}
+  .fc-card,.next-card{flex-direction:column}
+  .wrap{padding:8px 6px;gap:10px}
+  .lesson-meta-bar{padding:14px 12px}
+  .lesson-meta-bar h1{font-size:1.2em}
+  .lesson-hero{max-height:200px}
+}
+</style>
+</head>
+<body>
+<div id="rbar"></div>
+
+<header class="top-bar">
+  <a class="logo" href="student-panel.html">آپوژن<span>|</span></a>
+  <div class="lesson-title-top" id="topTitle">...</div>
+  <div class="tb-btns">
+    <button class="tb-btn" id="focusBtn" onclick="toggleFocus()" title="حالت تمرکز">⛶</button>
+    <button class="tb-btn" id="tocBtn" onclick="toggleTOC()" title="فهرست">☰</button>
+    <button class="tb-btn" id="favBtn" onclick="toggleFav()">♡</button>
+    <button class="tb-btn" onclick="toggleRSet()">⚙️</button>
+    <button class="tb-btn" id="nightBtn" onclick="toggleNight()">🌙</button>
+    <button class="tb-btn" onclick="openRep()">🚩</button>
+    <a href="student-panel.html" class="tb-btn" style="text-decoration:none">←</a>
+  </div>
+</header>
+
+<!-- تنظیمات -->
+<div style="max-width:1280px;margin:0 auto;padding:0 16px">
+<div class="rset" id="rset">
+  <div class="rsr">
+    <label>فونت:</label>
+    <button class="rsb" onclick="chFS(-1)">A−</button>
+    <input type="range" id="fsr" min="14" max="24" value="17" oninput="setFS(this.value)">
+    <button class="rsb" onclick="chFS(1)">A+</button>
+    <span id="fslbl" style="font-size:.8em;color:var(--muted);min-width:24px;text-align:center">17</span>
+  </div>
+  <div class="rsr">
+    <label>فاصله خطوط:</label>
+    <button class="rsb" onclick="chLH(-.1)">−</button>
+    <input type="range" id="lhr" min="1.4" max="2.6" step="0.1" value="1.95" oninput="setLH(this.value)">
+    <button class="rsb" onclick="chLH(.1)">+</button>
+  </div>
+  <div class="rsr">
+    <label>هایلایت:</label>
+    <span style="font-size:.76em;color:var(--muted)">متن را انتخاب کن → toolbar ظاهر می‌شود</span>
+    <button class="rsb hon" id="hly" onclick="setHL('y')">🟡 زرد</button>
+    <button class="rsb" id="hlg" onclick="setHL('g')">🟢 سبز</button>
+    <button class="rsb" id="hlp" onclick="setHL('p')">🔴 قرمز</button>
+    <button class="rsb" id="hln" onclick="setHL(null)">✕ خاموش</button>
+  </div>
+</div>
+</div>
+
+<div class="wrap">
+  <!-- سایدبار TOC -->
+  <nav class="snav" id="snavEl">
+    <div class="card">
+      <h4>📋 فهرست مطالب</h4>
+      <ul class="toc" id="tocEl"></ul>
+    </div>
+    <div class="card">
+      <h4>📈 پیشرفت مطالعه</h4>
+      <div class="pring">
+        <svg width="50" height="50">
+          <circle class="track" cx="25" cy="25" r="20" stroke-width="5"/>
+          <circle class="fill" id="rf" cx="25" cy="25" r="20" stroke-width="5"
+            stroke-dasharray="125.66" stroke-dashoffset="125.66"/>
+        </svg>
+        <div>
+          <div style="font-size:1.2em;font-weight:bold;color:var(--navy)" id="pPct">0%</div>
+          <div style="font-size:.7em;color:var(--muted)">خوانده شده</div>
+        </div>
+      </div>
+      <div class="sbar sbar-n" id="sbarEl">📖 مطالعه‌نشده</div>
+      <div style="margin-top:7px;font-size:.74em;color:var(--muted)" id="timeLbl">⏱️ زمان: ۰ دقیقه</div>
+    </div>
+    <div class="card">
+      <h4>📝 یادداشت</h4>
+      <textarea id="noteEl" style="width:100%;min-height:80px;border:1px solid var(--bdr);border-radius:8px;padding:8px;font-family:inherit;font-size:.82em;background:var(--sur2);color:var(--txt);resize:vertical" placeholder="یادداشت شخصی..."></textarea>
+      <button class="btn btn-p" style="margin-top:6px;width:100%;justify-content:center;font-size:.82em" onclick="saveNote()">💾 ذخیره</button>
+    </div>
+  </nav>
+
+  <!-- محتوا -->
+  <main id="mainCol">
+    <!-- hero تصویر — بیرون از lbody -->
+    <div class="hero-wrap" id="heroWrap"></div>
+
+    <!-- متا درس — زیر hero، وسط‌چین -->
+    <div class="lesson-meta-bar" id="metaBar">
+      <div class="bc" id="bcEl">...</div>
+      <h1 id="titleEl">...</h1>
+      <div class="meta-row" id="metaEl"></div>
+      <div class="tags-row" id="tagsEl"></div>
+    </div>
+
+    <!-- بدنه درس -->
+    <article class="lbody" id="lbody">
+      <div class="wmlayer" id="wml"></div>
+      <!-- محتوا -->
+      <div class="lcontent" id="lcEl">
+        <p style="text-align:center;color:var(--muted);padding:50px 20px">در حال بارگذاری...</p>
+      </div>
+    </article>
+
+    <!-- بعد از محتوا -->
+    <div id="after" style="display:none">
+      <div id="fcSec"></div>
+      <div class="quiz-sec" id="quizSec" style="display:none">
+        <h4>📝 تست‌های مرتبط با این مبحث</h4>
+        <p>برای تثبیت یادگیری، این تست‌ها را حل کنید.</p>
+        <div id="quizItems"></div>
+        <button class="btn btn-v" style="margin-top:10px" onclick="goQBank()">همه تست‌های این مبحث ←</button>
+      </div>
+      <div class="sum-block" id="sumBlock" style="display:none">
+        <h3>🔑 نکات کلیدی</h3>
+        <ul class="sum-list" id="sumList"></ul>
+      </div>
+      <!-- امتیاز -->
+      <div class="card" style="margin-top:16px;background:linear-gradient(135deg,#fff8e1,#fffbf0);border-color:#f5d08a">
+        <h4>⭐ امتیاز شما به این درس</h4>
+        <div class="star-wrap">
+          <div class="star-row" id="starRow">
+            <button class="sbtn" data-v="1">★</button>
+            <button class="sbtn" data-v="2">★</button>
+            <button class="sbtn" data-v="3">★</button>
+            <button class="sbtn" data-v="4">★</button>
+            <button class="sbtn" data-v="5">★</button>
+          </div>
+          <div class="slbl" id="slbl">برای امتیاز روی ستاره کلیک کنید</div>
+          <button class="ssub" id="ssub" onclick="doRate()" disabled>ثبت امتیاز</button>
+        </div>
+        <div id="avgEl" style="display:none;text-align:center;margin-top:8px;font-size:.8em;color:var(--muted)"></div>
+      </div>
+      <!-- نظرات -->
+      <div class="card" style="margin-top:14px;border-top:3px solid var(--purple)">
+        <h4>💬 نظرات کاربران</h4>
+        <div id="cmList"></div>
+        <div class="cm-form" style="margin-top:12px">
+          <textarea id="cmTxt" placeholder="نظر خود را بنویسید..."></textarea>
+          <button class="btn btn-p" style="margin-top:7px" onclick="sendCm()">📤 ارسال نظر</button>
+        </div>
+      </div>
+      <!-- FAQ -->
+      <div class="card" id="faqCard" style="display:none;margin-top:14px;border-top:3px solid var(--purple)">
+        <h4>❓ سوالات متداول</h4>
+        <div id="faqEl"></div>
+      </div>
+      <!-- درس بعدی -->
+      <div class="next-card" id="nextCard" style="display:none">
+        <div>
+          <div style="font-size:.74em;opacity:.65;margin-bottom:2px">درس بعدی</div>
+          <h4 id="nextTitle">—</h4>
+          <p id="nextDesc"></p>
+        </div>
+        <button class="btn-next" onclick="goNext()">بعدی ←</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ستون راست -->
+  <aside class="mcol">
+    <div class="card" style="border-top:3px solid var(--teal)">
+      <h4>📊 آمار</h4>
+      <div style="font-size:.78em;line-height:2.3">
+        <div>👁️ بازدید: <strong id="mv">—</strong></div>
+        <div>⭐ امتیاز: <strong id="mr">—</strong></div>
+        <div>💬 نظر: <strong id="mc">—</strong></div>
+        <div>📝 تست: <strong id="mq">—</strong></div>
+        <div>📇 فلش‌کارت: <strong id="mf">—</strong></div>
+      </div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--purple)">
+      <h4>📎 فایل‌های ضمیمه</h4>
+      <div id="attEl" style="font-size:.8em"></div>
+    </div>
+    <div class="card">
+      <h4>🔗 منابع</h4>
+      <div id="srcEl" style="font-size:.78em;line-height:2.1"></div>
+    </div>
+  </aside>
+</div>
+
+<!-- Toolbar هایلایت -->
+<div id="stb">
+  <button onclick="doHL()">🖍️ هایلایت</button>
+  <button onclick="rmHL()">✕ حذف</button>
+  <button onclick="cpSel()">📋 کپی</button>
+</div>
+
+<!-- مودال گزارش -->
+<div class="rmod" id="rmod">
+  <div class="rinn">
+    <h3>🚩 گزارش مشکل</h3>
+    <select id="rtype">
+      <option>محتوای اشتباه</option>
+      <option>غلط دیکته‌ای</option>
+      <option>تصویر ناقص</option>
+      <option>لینک شکسته</option>
+      <option>سایر</option>
+    </select>
+    <textarea id="rtxt" rows="3" placeholder="توضیح..."></textarea>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-p" onclick="sendRep()">📤 ارسال</button>
+      <button class="btn btn-s" onclick="closeRep()">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+'use strict';
+// ===== auth =====
+const cu = JSON.parse(localStorage.getItem('currentUser'));
+if (!cu || !cu.id) location.href = 'login.html';
+
+const lid = parseInt(new URLSearchParams(location.search).get('id')) || 0;
+let LD = null, nextId = null, isFav = false;
+let t0 = Date.now(), elapsed = 0, spct = 0, selRating = 0;
+let curHL = 'y', hlOn = true;
+
+// ===== boot =====
+(async () => {
+  if (!lid) { toast('درسنامه یافت نشد'); return; }
+  loadSettings();
+  await loadLesson();
+  watermark();
+  noCopy();
+  scrollSetup();
+  selSetup();
+  loadLocal();
+  timerStart();
+})();
+
+// ===== load =====
+async function loadLesson() {
+  const d = await api(`/api/lesson_get.php?id=${lid}`);
+  if (!d || d.error) {
+    document.getElementById('lcEl').innerHTML = `
+      <div style="text-align:center;padding:40px 20px">
+        <div style="font-size:3em;margin-bottom:10px">🔒</div>
+        <h3 style="color:var(--navy)">${d?.title||'درسنامه'}</h3>
+        <p style="color:var(--muted);margin-top:6px">${d?.error||'دسترسی ندارید'}</p>
+        <a href="student-panel.html" class="btn btn-p" style="margin-top:16px;text-decoration:none">← بازگشت</a>
+      </div>`;
+    return;
+  }
+  LD = d;
+  render(d);
+}
+
+function render(d) {
+  document.title = d.title + ' | آپوژن';
+  document.getElementById('topTitle').textContent = d.title;
+
+  // breadcrumb
+  const bc = [d.field_name, d.subject_name, d.chapter_name, d.topic_name].filter(Boolean);
+  document.getElementById('bcEl').innerHTML = bc.map(s => esc(s)).join(' › ');
+
+  // عنوان و متا
+  document.getElementById('titleEl').textContent = d.title;
+  const dm = {easy:'آسان', medium:'متوسط', hard:'سخت'};
+  const dc = {easy:'de', medium:'dm', hard:'dh'};
+  let meta = '';
+  if (d.read_time)    meta += `<span>⏱️ ${d.read_time} دقیقه</span>`;
+  if (d.difficulty)   meta += `<span class="diff ${dc[d.difficulty]||'dm'}">${dm[d.difficulty]||'متوسط'}</span>`;
+  if (d.author)       meta += `<span>✍️ ${esc(d.author)}</span>`;
+  if (d.published_at) meta += `<span>📅 ${d.published_at.substring(0,10)}</span>`;
+  document.getElementById('metaEl').innerHTML = meta;
+  if (d.tags) document.getElementById('tagsEl').innerHTML = d.tags.split(',').map(t=>`<span class="tag">${esc(t.trim())}</span>`).join('');
+
+  // ===== تصویر hero — بیرون از lbody =====
+  const hw = document.getElementById('heroWrap');
+  if (d.thumbnail) {
+    hw.innerHTML = `<img class="lesson-hero" src="uploads/${esc(d.thumbnail)}" alt="${esc(d.title)}" onerror="this.parentElement.innerHTML='<div class=lesson-hero-placeholder>📖</div>'">`;
+  } else {
+    hw.innerHTML = `<div class="lesson-hero-placeholder">📖</div>`;
+  }
+
+  // محتوا در lbody
+  document.getElementById('lcEl').innerHTML = d.content || '';
+
+  // ویدئو
+  if (d.video_url) {
+    const v = document.createElement('div'); v.className = 'media';
+    v.innerHTML = `<p class="media-lbl">🎬 ویدئو</p><video controls controlsList="nodownload" oncontextmenu="return false"><source src="uploads/${esc(d.video_url)}"></video>`;
+    document.getElementById('lcEl').appendChild(v);
+  }
+  // صوت
+  if (d.audio_url) {
+    const a = document.createElement('div'); a.className = 'media';
+    a.innerHTML = `<p class="media-lbl">🎧 صوت</p><audio controls controlsList="nodownload" oncontextmenu="return false"><source src="uploads/${esc(d.audio_url)}"></audio>`;
+    document.getElementById('lcEl').appendChild(a);
+  }
+
+  // ضمایم
+  const att = document.getElementById('attEl');
+  if (d.pdf_url) att.innerHTML += `<div style="margin-bottom:5px"><a href="uploads/${esc(d.pdf_url)}" target="_blank" class="btn btn-s" style="font-size:.76em;text-decoration:none;padding:4px 10px">📄 PDF</a></div>`;
+  (d.attachments||[]).forEach(a => att.innerHTML += `<div style="padding:2px 0"><a href="uploads/${esc(a.path)}" target="_blank" style="color:var(--navy);font-size:.78em;text-decoration:none">📎 ${esc(a.name)}</a></div>`);
+  if (!att.innerHTML) att.innerHTML = '<span style="color:var(--muted);font-size:.8em">—</span>';
+
+  // منابع
+  const src = document.getElementById('srcEl');
+  if (d.references_text) src.innerHTML = d.references_text.split('\n').filter(Boolean).map(r=>`<div>📖 ${esc(r.trim())}</div>`).join('');
+  else src.innerHTML = '<span style="color:var(--muted)">—</span>';
+
+  // آمار
+  document.getElementById('mv').textContent = (d.views||0).toLocaleString('fa');
+  document.getElementById('mc').textContent = d.comment_count || 0;
+  document.getElementById('mq').textContent = d.quiz_count || 0;
+  document.getElementById('mf').textContent = d.fc_count || 0;
+  if (d.avg_rating && parseFloat(d.avg_rating) > 0) {
+    document.getElementById('mr').textContent = `${parseFloat(d.avg_rating).toFixed(1)}/5`;
+    showAvg(d.avg_rating, d.rating_count);
+  }
+
+  buildTOC();
+
+  // جمع بندی
+  if (d.summary?.length) {
+    document.getElementById('sumBlock').style.display = 'block';
+    document.getElementById('sumList').innerHTML = d.summary.map(s=>`<li>${esc(s)}</li>`).join('');
+  }
+
+  // FAQ
+  if (d.faqs?.length) {
+    document.getElementById('faqCard').style.display = 'block';
+    document.getElementById('faqEl').innerHTML = d.faqs.map(f=>`
+      <div class="faq-i">
+        <div class="faq-q" onclick="togFaq(this)"><span>${esc(f.q)}</span><span class="faq-icon">▾</span></div>
+        <div class="faq-a">${esc(f.a)}</div>
+      </div>`).join('');
+  }
+
+  // فلش‌کارت
+  renderFC(d);
+
+  // تست‌ها
+  if (d.quiz_questions?.length) renderQuiz(d.quiz_questions);
+
+  // نظرات
+  renderCms(d.comments || []);
+
+  // درس بعدی
+  if (d.next_lesson) {
+    nextId = d.next_lesson.id;
+    document.getElementById('nextTitle').textContent = d.next_lesson.title;
+    document.getElementById('nextDesc').textContent  = d.next_lesson.brief || '';
+    document.getElementById('nextCard').style.display = 'flex';
+  }
+
+  document.getElementById('after').style.display = 'block';
+  // starSetup بعد از نمایش DOM
+  setTimeout(starSetup, 100);
+  if (window.MathJax) MathJax.typesetPromise([document.getElementById('lcEl')]);
+
+  // تمرین‌های داخلی
+  document.querySelectorAll('.show-ans-btn').forEach(b => {
+    b.addEventListener('click', function() {
+      const a = this.closest('.practice-block')?.querySelector('.pans');
+      if (a) { a.classList.toggle('show'); this.textContent = a.classList.contains('show') ? 'مخفی پاسخ' : 'نمایش پاسخ'; }
+    });
+  });
+}
+
+// ===== فلش‌کارت — فقط لینک با pkgId درست =====
+function renderFC(d) {
+  const sec = document.getElementById('fcSec');
+  if (!d.fc_count && !d.flashcard_package_id) return;
+  sec.style.display = 'block';
+
+  if (!d.has_fc_access) {
+    sec.innerHTML = `<div class="fc-lock">🔒 <span>برای دسترسی به <strong>${d.fc_count||'?'} فلش‌کارت</strong> این مبحث، پکیج مربوطه را خریداری کنید.</span></div>`;
+    return;
+  }
+
+  const pkgId = d.flashcard_package_id ? String(d.flashcard_package_id) : '';
+  sec.innerHTML = `
+    <div class="fc-card">
+      <div class="fc-card-icon">📇</div>
+      <div class="fc-card-info">
+        <h4>فلش‌کارت‌های این مبحث</h4>
+        <p>${d.fc_count||'?'} فلش‌کارت آماده مطالعه</p>
+      </div>
+      <button class="fc-btn" onclick="gotoFC('${pkgId}')">مطالعه فلش‌کارت‌ها ←</button>
+    </div>`;
+}
+
+// ===== لینک به فلش‌کارت با pkgId =====
+window.gotoFC = function(pkgId) {
+  if (pkgId) {
+    localStorage.setItem('openFCPkg', pkgId);
+    toast('در حال انتقال به فلش‌کارت‌ها...');
+  }
+  setTimeout(() => { location.href = 'student-panel.html'; }, 300);
+};
+
+// ===== TOC =====
+function buildTOC() {
+  const hs  = document.querySelectorAll('#lcEl h2, #lcEl h3');
+  const toc = document.getElementById('tocEl');
+  toc.innerHTML = '';
+  if (!hs.length) { toc.innerHTML = '<li style="color:var(--muted);font-size:.78em;padding:6px 10px">—</li>'; return; }
+  hs.forEach((h, i) => {
+    h.id = 'hd' + i;
+    const li = document.createElement('li');
+    li.innerHTML = `<a href="#hd${i}" class="${h.tagName==='H3'?'h3':''}">${h.textContent}</a>`;
+    li.querySelector('a').onclick = e => { e.preventDefault(); h.scrollIntoView({behavior:'smooth',block:'start'}); };
+    toc.appendChild(li);
+  });
+  const obs = new IntersectionObserver(es => {
+    es.forEach(e => {
+      if (e.isIntersecting) {
+        document.querySelectorAll('.toc a').forEach(a=>a.classList.remove('on'));
+        document.querySelector(`.toc a[href="#${e.target.id}"]`)?.classList.add('on');
+      }
+    });
+  }, {rootMargin:'-15% 0px -70% 0px'});
+  hs.forEach(h => obs.observe(h));
+}
+
+// ===== واترمارک =====
+function watermark() {
+  const name  = cu.full_name || cu.name || '';
+  const phone = cu.phone || '';
+  const nc    = cu.national_code || '';
+  const parts = [name, phone, nc].filter(s => s && s.trim());
+  if (!parts.length) return;
+  const txt = parts.join('  |  ');
+
+  function place() {
+    const layer = document.getElementById('wml');
+    const body  = document.getElementById('lbody');
+    if (!layer || !body) return;
+    layer.innerHTML = '';
+    // force reflow برای گرفتن ارتفاع واقعی
+    const H = body.offsetHeight || body.scrollHeight;
+    const W = body.offsetWidth  || 600;
+    if (H < 50) { setTimeout(place, 500); return; } // هنوز رندر نشده
+    const cnt = Math.max(5, Math.floor(H / 400));
+    for (let i = 0; i < cnt; i++) {
+      const sp      = document.createElement('span');
+      sp.className  = 'wm';
+      sp.textContent = txt;
+      const topPx   = Math.floor((H / cnt) * i + 40 + Math.random() * (H / cnt * 0.5));
+      const leftPx  = Math.floor(30 + Math.random() * Math.max(10, W * 0.45));
+      sp.style.top  = Math.min(topPx, H - 20) + 'px';
+      sp.style.left = leftPx + 'px';
+      layer.appendChild(sp);
+    }
+  }
+
+  // اجرا بعد از رندر کامل محتوا
+  setTimeout(place, 800);
+  setTimeout(place, 2000); // اجرای دوم برای اطمینان
+  window.addEventListener('resize', () => setTimeout(place, 400));
+}
+
+// ===== جلوگیری از کپی =====
+function noCopy() {
+  const body = document.getElementById('lbody');
+  body.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('copy', e => {
+    const sel = window.getSelection().toString();
+    if (!sel) return;
+    const wm = `${sel}\n\n— کپی شده توسط: ${cu.full_name||''} | ${cu.phone||''}`;
+    e.clipboardData.setData('text/plain', wm);
+    e.clipboardData.setData('text/html', `${sel}<br><small style="color:gray">منبع: آپوژن — ${cu.full_name||''}</small>`);
+    e.preventDefault();
+    toast('⚠️ اطلاعات شما به متن کپی‌شده اضافه شد');
+  });
+  window.addEventListener('keydown', e => {
+    if (e.key === 'PrintScreen') { navigator.clipboard.writeText('').catch(()=>{}); toast('🚫 اسکرین‌شات مجاز نیست'); }
+    if ((e.ctrlKey||e.metaKey) && e.key === 'p') { e.preventDefault(); toast('🚫 چاپ مجاز نیست'); }
+    if (e.key==='F12'||((e.ctrlKey||e.metaKey)&&e.shiftKey&&['I','J','C'].includes(e.key))) e.preventDefault();
+  });
+}
+
+// ===== پیشرفت اسکرول =====
+function scrollSetup() {
+  window.addEventListener('scroll', onScroll, {passive: true});
+  // اجرا بعد از رندر کامل
+  setTimeout(onScroll, 500);
+}
+
+function onScroll() {
+  const body = document.getElementById('lbody');
+  if (!body) return;
+
+  const scrollY  = window.pageYOffset || document.documentElement.scrollTop;
+  const winH     = window.innerHeight;
+  // موقعیت مطلق بدنه درس
+  let bodyTop = 0;
+  let el = body;
+  while (el) { bodyTop += el.offsetTop; el = el.offsetParent; }
+  const bodyH = body.offsetHeight;
+
+  // چقدر از بدنه درس دیده شده
+  const seen   = (scrollY + winH) - bodyTop;
+  spct = bodyH > 0 ? Math.min(100, Math.max(0, Math.round(seen / bodyH * 100))) : 0;
+
+  // نوار بالا
+  document.getElementById('rbar').style.width = spct + '%';
+
+  // ring — circumference = 2*pi*20 = 125.66
+  const el2 = document.getElementById('pPct');
+  const rf   = document.getElementById('rf');
+  if (el2) el2.textContent = spct + '%';
+  if (rf)  rf.style.strokeDashoffset = String(125.66 - (125.66 * spct / 100));
+
+  // وضعیت خودکار
+  const bar = document.getElementById('sbarEl');
+  if (!bar) return;
+  if (spct >= 85) {
+    bar.textContent = '✅ مطالعه شده';
+    bar.className   = 'sbar sbar-d';
+    bar.dataset.s   = 'done';
+  } else if (spct >= 8) {
+    bar.textContent = '📖 در حال مطالعه';
+    bar.className   = 'sbar sbar-p';
+    bar.dataset.s   = 'in_progress';
+  } else {
+    bar.textContent = '📖 مطالعه‌نشده';
+    bar.className   = 'sbar sbar-n';
+    bar.dataset.s   = 'not_started';
+  }
+}
+
+// ===== تایمر =====
+function timerStart() {
+  setInterval(() => {
+    elapsed = Math.round((Date.now() - t0) / 60000);
+    document.getElementById('timeLbl').textContent = `⏱️ زمان: ${elapsed} دقیقه`;
+    if (elapsed > 0 && elapsed % 2 === 0) syncProg();
+  }, 30000);
+}
+
+async function syncProg() {
+  const status = document.getElementById('sbarEl')?.dataset?.s || 'in_progress';
+  await api('/api/lesson_update_progress.php', {
+    method: 'POST',
+    body: JSON.stringify({lesson_id: lid, status, time_spent: elapsed, scroll_pct: spct})
+  });
+}
+
+// ===== یادداشت =====
+async function saveNote() {
+  const n = document.getElementById('noteEl').value;
+  localStorage.setItem('ln_' + lid, n);
+  await api('/api/lesson_save_note.php', {method:'POST', body:JSON.stringify({lesson_id:lid, note:n})});
+  toast('📝 یادداشت ذخیره شد');
+}
+
+// ===== داده محلی =====
+async function loadLocal() {
+  const n = localStorage.getItem('ln_' + lid);
+  if (n) document.getElementById('noteEl').value = n;
+  isFav = localStorage.getItem('lf_' + lid) === '1';
+  updFav();
+  const p = await api(`/api/lesson_get_progress.php?lesson_id=${lid}`);
+  if (p?.note && !n) document.getElementById('noteEl').value = p.note;
+}
+
+// ===== علاقه‌مندی =====
+async function toggleFav() {
+  isFav = !isFav;
+  localStorage.setItem('lf_' + lid, isFav ? '1' : '0');
+  updFav();
+  await api('/api/lesson_toggle_fav.php', {method:'POST', body:JSON.stringify({lesson_id:lid, is_fav:isFav?1:0})});
+  toast(isFav ? '❤️ به علاقه‌مندی‌ها اضافه شد' : 'از علاقه‌مندی‌ها حذف شد');
+}
+function updFav() {
+  const b = document.getElementById('favBtn');
+  b.textContent = isFav ? '❤️' : '♡';
+  b.classList.toggle('fav', isFav);
+}
+
+// ===== حالت تمرکز =====
+function toggleFocus() {
+  document.body.classList.toggle('focus');
+  const on = document.body.classList.contains('focus');
+  document.getElementById('focusBtn').classList.toggle('on', on);
+  localStorage.setItem('fm', on ? '1' : '0');
+}
+
+// ===== TOC موبایل =====
+function toggleTOC() {
+  document.body.classList.toggle('show-toc');
+}
+
+// ===== حالت شب =====
+function toggleNight() {
+  document.body.classList.toggle('night');
+  const on = document.body.classList.contains('night');
+  document.getElementById('nightBtn').textContent = on ? '☀️' : '🌙';
+  localStorage.setItem('nm', on ? '1' : '0');
+}
+
+// ===== تنظیمات =====
+function toggleRSet() { document.getElementById('rset').classList.toggle('on'); }
+function chFS(d) { const r = document.getElementById('fsr'); setFS(Math.max(14, Math.min(24, parseInt(r.value)+d))); }
+function setFS(v) { v=parseInt(v); document.documentElement.style.setProperty('--fs',v+'px'); document.getElementById('fsr').value=v; document.getElementById('fslbl').textContent=v; localStorage.setItem('lfs',v); }
+function chLH(d) { const r=document.getElementById('lhr'); setLH((parseFloat(r.value)+d).toFixed(1)); }
+function setLH(v) { document.documentElement.style.setProperty('--lh',v); document.getElementById('lhr').value=v; localStorage.setItem('llh',v); }
+
+function loadSettings() {
+  const fs=localStorage.getItem('lfs'), lh=localStorage.getItem('llh'),
+        nm=localStorage.getItem('nm'), fm=localStorage.getItem('fm');
+  if(fs) setFS(fs);
+  if(lh) setLH(lh);
+  if(nm==='1') { document.body.classList.add('night'); document.getElementById('nightBtn').textContent='☀️'; }
+  if(fm==='1') { document.body.classList.add('focus'); document.getElementById('focusBtn').classList.add('on'); }
+}
+
+// ===== هایلایت =====
+function setHL(c) {
+  hlOn = !!c; curHL = c;
+  ['y','g','p','n'].forEach(k => document.getElementById('hl'+k)?.classList.remove('hon'));
+  if (c) document.getElementById('hl'+c)?.classList.add('hon');
+  else   document.getElementById('hln')?.classList.add('hon');
+}
+
+// ===== toolbar انتخاب =====
+function selSetup() {
+  const tb = document.getElementById('stb');
+  document.addEventListener('mouseup', () => {
+    const sel = window.getSelection();
+    if (!sel || !sel.toString().trim()) { tb.classList.remove('on'); return; }
+    const range = sel.getRangeAt(0);
+    if (!document.getElementById('lcEl').contains(range.commonAncestorContainer)) {
+      tb.classList.remove('on'); return;
+    }
+    const rect = range.getBoundingClientRect();
+    // موقعیت toolbar
+    tb.style.top  = (rect.top + window.scrollY - 46) + 'px';
+    tb.style.left = (rect.left + window.scrollX + rect.width / 2) + 'px';
+    tb.classList.add('on');
+  });
+  document.addEventListener('mousedown', e => {
+    if (!tb.contains(e.target)) tb.classList.remove('on');
+  });
+  // لمس موبایل
+  document.addEventListener('touchend', () => {
+    setTimeout(() => {
+      const sel = window.getSelection();
+      if (!sel || !sel.toString().trim()) { tb.classList.remove('on'); return; }
+      const range = sel.getRangeAt(0);
+      if (!document.getElementById('lcEl').contains(range.commonAncestorContainer)) { tb.classList.remove('on'); return; }
+      const rect = range.getBoundingClientRect();
+      tb.style.top  = (rect.top + window.scrollY - 46) + 'px';
+      tb.style.left = (rect.left + window.scrollX + rect.width / 2) + 'px';
+      tb.classList.add('on');
+    }, 200);
+  });
+}
+
+function doHL() {
+  if (!hlOn || !curHL) { toast('از منوی تنظیمات رنگ هایلایت را انتخاب کنید'); return; }
+  const sel = window.getSelection();
+  if (!sel || !sel.toString().trim()) return;
+  if (!sel.rangeCount) return;
+  const range = sel.getRangeAt(0);
+  const lc    = document.getElementById('lcEl');
+  if (!lc || !lc.contains(range.commonAncestorContainer)) {
+    toast('فقط متن داخل درسنامه را می‌توان هایلایت کرد');
+    return;
+  }
+  const span        = document.createElement('span');
+  span.className    = 'hl-' + curHL;
+  span.dataset.hl   = curHL;
+  try {
+    range.surroundContents(span);
+  } catch(e) {
+    // selection بین چند تگ
+    const df = range.extractContents();
+    span.appendChild(df);
+    range.insertNode(span);
+  }
+  sel.removeAllRanges();
+  document.getElementById('stb').classList.remove('on');
+  saveHL();
+  toast('هایلایت شد ✓');
+}
+
+function rmHL() {
+  const sel = window.getSelection();
+  if (sel) {
+    const range  = sel.getRangeAt(0);
+    const parent = range.commonAncestorContainer?.parentElement;
+    if (parent?.dataset?.hl) {
+      const txt = document.createTextNode(parent.textContent);
+      parent.parentNode.replaceChild(txt, parent);
+    }
+  }
+  document.getElementById('stb').classList.remove('on');
+  saveHL();
+}
+
+function cpSel() {
+  const sel = window.getSelection().toString();
+  const wm  = `${sel}\n\n— ${cu.full_name||''} (${cu.phone||''})`;
+  navigator.clipboard.writeText(wm).catch(() => {});
+  document.getElementById('stb').classList.remove('on');
+  toast('کپی شد (با شناسه شما)');
+}
+
+function saveHL() {
+  try { localStorage.setItem('lhl_'+lid, document.getElementById('lcEl').innerHTML); } catch(e){}
+}
+
+const slbls = {1:'ضعیف 😕', 2:'معمولی 😐', 3:'خوب 👍', 4:'عالی 😊', 5:'بی‌نظیر 🌟'};
+
+// ===== امتیاز — setup بعد از رندر DOM =====
+function starSetup() {
+  // منتظر می‌مانیم تا DOM کاملاً رندر شده باشد
+  const btns = document.querySelectorAll('.sbtn');
+  if (!btns.length) { setTimeout(starSetup, 300); return; }
+
+  const lbl = document.getElementById('slbl');
+  const sub = document.getElementById('ssub');
+  if (!lbl || !sub) { setTimeout(starSetup, 300); return; }
+
+  btns.forEach(b => {
+    const v = parseInt(b.dataset.v);
+    b.addEventListener('mouseenter', () => {
+      btns.forEach(x => x.classList.toggle('hov', parseInt(x.dataset.v) <= v));
+      if (lbl) lbl.textContent = slbls[v];
+    });
+    b.addEventListener('mouseleave', () => {
+      btns.forEach(x => x.classList.remove('hov'));
+      if (lbl) lbl.textContent = selRating ? slbls[selRating] : 'برای امتیاز روی ستاره کلیک کنید';
+    });
+    b.addEventListener('click', () => {
+      selRating = v;
+      btns.forEach(x => x.classList.toggle('sel', parseInt(x.dataset.v) <= v));
+      if (lbl) lbl.textContent = `امتیاز شما: ${slbls[v]}`;
+      if (sub) sub.disabled = false;
+    });
+    b.addEventListener('touchstart', e => {
+      e.preventDefault();
+      selRating = v;
+      btns.forEach(x => x.classList.toggle('sel', parseInt(x.dataset.v) <= v));
+      if (lbl) lbl.textContent = `امتیاز شما: ${slbls[v]}`;
+      if (sub) sub.disabled = false;
+    }, {passive: false});
+  });
+}
+
+async function doRate() {
+  if (!selRating) return;
+  const r = await api('/api/lesson_rate.php', {method:'POST', body:JSON.stringify({lesson_id:lid, rating:selRating})});
+  if (r?.success) {
+    toast('⭐ امتیاز ثبت شد، ممنون!');
+    document.getElementById('ssub').disabled = true;
+    document.getElementById('ssub').textContent = '✅ ثبت شد';
+  }
+}
+
+function showAvg(avg, cnt) {
+  const el = document.getElementById('avgEl');
+  if (!el) return;
+  const stars = Array(5).fill(0).map((_,i)=>`<span style="color:${i<Math.round(avg)?'#f39c12':'#e0e0e0'}">${i<Math.round(avg)?'★':'☆'}</span>`).join('');
+  el.innerHTML = `<div class="avg-stars">${stars}</div><div style="margin-top:3px">${parseFloat(avg).toFixed(1)} از ۵ (${cnt} امتیاز)</div>`;
+  el.style.display = 'block';
+}
+
+// ===== تست‌ها =====
+function renderQuiz(qs) {
+  document.getElementById('quizSec').style.display = 'block';
+  document.getElementById('quizItems').innerHTML = qs.slice(0,3).map((q,i)=>`
+    <div class="quiz-q">
+      <div class="quiz-qt">${esc(q.question_text)}</div>
+      ${[1,2,3,4].map(n=>q['option_'+n]?`
+        <label class="qopt" id="qo${i}_${n}">
+          <input type="radio" name="qq${i}" value="${n}" onchange="chkQ(${i},${n},${q.correct_answer})">
+          ${esc(q['option_'+n])}
+        </label>`:''  ).join('')}
+      ${q.explanation?`<div id="qex${i}" style="display:none;margin-top:7px;font-size:.8em;color:var(--muted);background:var(--sur2);padding:9px;border-radius:8px">${esc(q.explanation)}</div>`:''}
+    </div>`).join('');
+}
+
+window.chkQ = (i,s,c) => {
+  for(let n=1;n<=4;n++){const el=document.getElementById(`qo${i}_${n}`);if(!el)continue;if(n===c)el.classList.add('ok');else if(n===s&&s!==c)el.classList.add('no');el.querySelector('input').disabled=true;}
+  const ex=document.getElementById(`qex${i}`);if(ex)ex.style.display='block';
+};
+
+function goQBank() { toast('در حال انتقال...'); setTimeout(()=>window.open('student-panel.html','_blank'),300); }
+
+// ===== نظرات =====
+function renderCms(cms) {
+  const el = document.getElementById('cmList');
+  if (!cms.length) { el.innerHTML='<p style="color:var(--muted);font-size:.83em;padding:8px 0">نظری ثبت نشده است.</p>'; return; }
+  el.innerHTML = cms.map(c=>`
+    <div class="cm-i">
+      <div class="cm-meta"><span>👤 ${esc(c.user_name||'کاربر')}</span><span>${(c.created_at||'').substring(0,10)}</span></div>
+      <div class="cm-txt">${esc(c.message)}</div>
+      ${c.admin_reply?`<div style="background:var(--sur2);border-right:3px solid var(--teal);padding:7px 12px;border-radius:7px;margin-top:7px;font-size:.82em">💬 ${esc(c.admin_reply)}</div>`:''}
+    </div>`).join('');
+}
+
+async function sendCm() {
+  const t = document.getElementById('cmTxt').value.trim();
+  if (!t) { toast('متن نظر را وارد کنید'); return; }
+  const r = await api('/api/lesson_add_comment.php', {method:'POST', body:JSON.stringify({lesson_id:lid, message:t})});
+  if (r?.success) { toast('نظر ثبت شد — پس از تایید نمایش داده می‌شود'); document.getElementById('cmTxt').value=''; }
+}
+
+// ===== FAQ =====
+window.togFaq = btn => {
+  btn.classList.toggle('open');
+  btn.nextElementSibling?.classList.toggle('on');
+};
+
+// ===== درس بعدی =====
+function goNext() { if(nextId) location.href=`lesson.html?id=${nextId}`; }
+
+// ===== گزارش =====
+function openRep()  { document.getElementById('rmod').classList.add('on'); }
+function closeRep() { document.getElementById('rmod').classList.remove('on'); }
+async function sendRep() {
+  await api('/api/lesson_report.php',{method:'POST',body:JSON.stringify({lesson_id:lid,type:document.getElementById('rtype').value,text:document.getElementById('rtxt').value})});
+  closeRep(); toast('📤 گزارش ارسال شد');
+}
+
+// ===== utils =====
+function toast(m, d=3000) {
+  const el=document.getElementById('toastEl'); el.textContent=m; el.classList.add('on');
+  clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),d);
+}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+async function api(url,opts={}){
+  try{const r=await fetch(url,{headers:{'Content-Type':'application/json'},credentials:'include',...opts});if(!r.ok)return null;return await r.json();}catch{return null;}
+}
+
+window.addEventListener('beforeunload', syncProg);
+</script>
+</body>
+</html>

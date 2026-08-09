@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pageTitle">خبر | آپوژن</title>
+<meta id="metaDesc" name="description" content="آخرین اخبار آپوژن">
+<link id="canonicalLink" rel="canonical" href="https://apogengroup.ir/news-detail.html">
+<meta id="ogTitle" property="og:title" content="خبر | آپوژن">
+<meta id="ogImage" property="og:image" content="">
+<link rel="icon" href="/favicon.ico">
+<script id="newsSchema" type="application/ld+json"></script>
+<!-- ===== Canonical داینامیک ===== -->
+<script>
+  (function() {
+    var slug = new URLSearchParams(window.location.search).get('slug');
+    if (slug) {
+      var base = 'https://apogengroup.ir/news-detail.html?slug=' + encodeURIComponent(slug);
+      document.getElementById('canonicalLink').setAttribute('href', base);
+      var ogUrl = document.createElement('meta');
+      ogUrl.setAttribute('property', 'og:url');
+      ogUrl.setAttribute('content', base);
+      document.head.appendChild(ogUrl);
+    }
+  })();
+</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'B Nazanin','Tahoma',sans-serif;}
+body{background:#f5f7fc;color:#1a1a2e;}
+.header{background:#fff;box-shadow:0 2px 20px rgba(0,0,0,.08);position:sticky;top:0;z-index:1000;}
+.header-container{max-width:1300px;margin:0 auto;padding:12px 30px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;}
+.logo-area{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:45px;height:45px;background:#37DEC0;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;overflow:hidden;}
+.logo-icon img{width:100%;height:100%;object-fit:cover;}
+.logo-text{font-size:26px;font-weight:800;color:#1e3c72;}
+.nav-menu{display:flex;gap:25px;align-items:center;flex-wrap:wrap;}
+.nav-menu a{text-decoration:none;color:#2c3e50;font-weight:500;font-size:15px;}
+.nav-menu a:hover{color:#37DEC0;}
+.cart-icon{position:relative;cursor:pointer;font-size:24px;background:none;border:none;color:#2c3e50;}
+.cart-count{position:absolute;top:-8px;right:-12px;background:#e74c3c;color:#fff;font-size:11px;padding:2px 6px;border-radius:20px;font-weight:bold;}
+.btn-login,.btn-register,.user-welcome{padding:7px 20px;border-radius:30px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block;font-size:14px;}
+.btn-login{background:transparent;border:2px solid #37DEC0;color:#37DEC0;}
+.btn-register{background:#37DEC0;border:none;color:#fff;}
+.user-welcome{background:#f0f0f0;color:#2c3e50;border:none;}
+.container{max-width:1200px;margin:0 auto;padding:20px;display:flex;flex-wrap:wrap;gap:30px;}
+.btn-back{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #ddd;padding:8px 18px;border-radius:25px;color:#2c3e50;text-decoration:none;font-size:.9em;margin-bottom:10px;}
+.btn-back:hover{background:#37DEC0;color:#fff;border-color:#37DEC0;}
+.news-detail{background:#fff;border-radius:20px;padding:30px;box-shadow:0 10px 30px rgba(0,0,0,.08);flex:2;min-width:300px;}
+.news-detail h1{font-size:2em;color:#1e3c72;margin-bottom:10px;}
+.news-detail .date{color:#7f8c8d;font-size:.9em;margin-bottom:20px;}
+.news-detail .content{line-height:1.8;font-size:1.1em;}
+.news-image-frame{width:100%;height:300px;background:#eef1f8;border-radius:15px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:15px;}
+.news-image-frame img{width:100%;height:100%;object-fit:contain;}
+.related-products{background:#fff;border-radius:20px;padding:25px;box-shadow:0 10px 30px rgba(0,0,0,.08);flex:1;min-width:250px;align-self:flex-start;}
+.related-products h3{color:#1e3c72;margin-bottom:15px;border-bottom:2px solid #37DEC0;padding-bottom:10px;}
+.related-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eee;}
+.related-item .img-frame{width:50px;height:50px;background:#eef1f8;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.related-item .img-frame img{width:100%;height:100%;object-fit:contain;}
+.related-item a{color:#2c3e50;text-decoration:none;}
+.related-item .price{color:#27ae60;font-weight:bold;font-size:.9em;}
+.reviews-section{background:#fff;border-radius:20px;padding:25px 30px;box-shadow:0 10px 30px rgba(0,0,0,.08);margin-top:25px;flex-basis:100%;}
+.comment-item{border-bottom:1px solid #eee;padding:14px 0;}
+.comment-item:last-child{border-bottom:none;}
+.comment-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;}
+.comment-user{font-weight:bold;color:#1e3c72;font-size:.95em;}
+.comment-date{color:#aaa;font-size:.8em;}
+.comment-msg{color:#2c3e50;line-height:1.7;font-size:.95em;}
+.comment-admin-reply{background:#f0f8ff;border-right:3px solid #37DEC0;padding:8px 14px;border-radius:8px;margin-top:8px;font-size:.9em;}
+.comment-admin-reply b{color:#1e3c72;}
+.comment-form textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;font-size:.95em;min-height:90px;resize:vertical;font-family:inherit;}
+.comment-form button{margin-top:10px;background:#37DEC0;color:#fff;border:none;padding:10px 25px;border-radius:25px;cursor:pointer;font-weight:bold;}
+.comment-form button:hover{background:#2bbca0;}
+.comment-locked-note{background:#fff8e1;border:1px solid #ffe2b3;color:#8a6d00;padding:12px 16px;border-radius:10px;font-size:.9em;}
+.comment-locked-note a{color:#1e3c72;font-weight:bold;}
+.footer{background:#1a1a2e;color:#cbd5e0;padding:40px 30px 25px;margin-top:30px;}
+.footer-container{max-width:1300px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:30px;}
+.footer-col h4{color:#fff;margin-bottom:15px;}
+.footer-col a{color:#cbd5e0;text-decoration:none;display:block;margin-bottom:8px;}
+.copyright{text-align:center;padding-top:30px;margin-top:25px;border-top:1px solid #2d2d44;font-size:.85em;}
+.floating-buttons{position:fixed;bottom:20px;left:20px;z-index:999;display:flex;flex-direction:column;gap:12px;}
+.floating-btn{width:55px;height:55px;border-radius:50%;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;animation:float 3s ease-in-out infinite;}
+.floating-btn:hover{transform:scale(1.08);animation:none;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.floating-btn img{width:70%;height:70%;object-fit:contain;}
+.custom-toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:#2c3e50;color:#fff;padding:12px 24px;border-radius:50px;font-size:14px;z-index:3000;transition:.3s;opacity:0;pointer-events:none;}
+.custom-toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+@media (max-width:768px){.container{flex-direction:column;}.news-detail h1{font-size:1.5em;}.header-container{flex-direction:column;}}
+</style>
+</head>
+<body>
+
+<header class="header">
+<div class="header-container">
+<div class="logo-area">
+<div class="logo-icon" id="logoIcon"><img src="uploads/logo.png" id="logoImg" style="display:none;" alt="لوگو"><span id="defaultLogoIcon">آ</span></div>
+<div class="logo-text">آپوژن</div>
+</div>
+<nav class="nav-menu">
+<a href="index.html">خانه</a><a href="all-products.html">محصولات</a><a href="all-courses.html">دوره‌ها</a>
+<a href="all-news.html" style="color:#37DEC0;">اخبار</a><a href="index.html#about">درباره ما</a>
+</nav>
+<div class="header-buttons" id="headerButtons"></div>
+</div>
+</header>
+
+<div class="container">
+<div style="flex-basis:100%;">
+<a href="javascript:void(0)" id="backBtn" class="btn-back">→ بازگشت به اخبار</a>
+</div>
+<div class="news-detail" id="newsDetail"><div style="text-align:center;padding:50px;">در حال بارگذاری...</div></div>
+<div class="related-products" id="relatedProducts">
+<h3>📚 محصولات مرتبط</h3>
+<div id="relatedList">در حال بارگذاری...</div>
+</div>
+<div class="reviews-section">
+<h2 style="color:#1e3c72;margin-bottom:10px;">💬 نظرات کاربران</h2>
+<div id="commentsList"><p style="color:#888;font-size:.9em;">در حال بارگذاری نظرات...</p></div>
+<div id="commentFormWrap" style="margin-top:20px;"></div>
+</div>
+</div>
+
+<footer class="footer">
+<div class="footer-container">
+<div class="footer-col"><h4>درباره آپوژن</h4><p>گروه آموزشی پیشرو در علوم پزشکی</p></div>
+<div class="footer-col"><h4>دسترسی سریع</h4><a href="index.html">خانه</a><a href="all-products.html">محصولات</a><a href="all-courses.html">دوره‌ها</a><a href="all-news.html">اخبار</a></div>
+<div class="footer-col"><h4>تماس</h4><p>📞 ۰۲۱-۱۲۳۴۵۶۷۸</p><p>✉️ info@apogen.ir</p></div>
+</div>
+<div class="copyright">© ۱۴۰۴ گروه آموزشی آپوژن</div>
+</footer>
+
+<div class="floating-buttons">
+<div class="floating-btn" id="telegramBtn"><img src="uploads/telegram-icon.png" alt="تلگرام"></div>
+<div class="floating-btn" id="bleBtn"><img src="uploads/ble-icon.png" alt="بله"></div>
+<div class="floating-btn" id="supportBtn"><img src="uploads/support-icon.png" alt="پشتیبانی"></div>
+</div>
+<div id="customToast" class="custom-toast"></div>
+
+<script>
+const urlParams=new URLSearchParams(window.location.search);
+const slug=urlParams.get('slug');
+let currentUser=JSON.parse(localStorage.getItem('currentUser'))||null;
+let cart=[];
+
+function showCustomMessage(msg,duration=3000){
+  const t=document.getElementById('customToast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),duration);
+}
+
+document.getElementById('backBtn').addEventListener('click',()=>{
+  if(document.referrer&&document.referrer.includes(window.location.host)) history.back();
+  else window.location.href='all-news.html';
+});
+
+const logoImg=document.getElementById('logoImg'),defaultLogo=document.getElementById('defaultLogoIcon');
+const testLogo=new Image();
+testLogo.onload=()=>{logoImg.style.display='block';defaultLogo.style.display='none';};
+testLogo.onerror=()=>{logoImg.style.display='none';defaultLogo.style.display='flex';};
+testLogo.src='uploads/logo.png';
+
+async function fetchAndFixUserName(){
+  if(currentUser&&currentUser.id){
+    try{
+      const res=await fetch(`/api/get_user_profile.php?user_id=${currentUser.id}`);
+      const data=await res.json();
+      if(data.success&&data.profile.firstName){currentUser.full_name=data.profile.firstName;localStorage.setItem('currentUser',JSON.stringify(currentUser));}
+    }catch(e){}
+  }
+  updateHeaderButtons();
+}
+
+function updateHeaderButtons(){
+  const c=document.getElementById('headerButtons');
+  if(currentUser&&currentUser.id){
+    c.innerHTML=`<button class="cart-icon" id="cartBtn">🛒 <span id="cartCount" class="cart-count">${cart.reduce((s,i)=>s+i.quantity,0)}</span></button>
+    <div class="user-welcome" id="welcomeUserBtn">سلام ${currentUser.full_name||'کاربر'}!</div>
+    <button class="btn-login" id="logoutBtn">خروج</button>`;
+    document.getElementById('welcomeUserBtn')?.addEventListener('click',()=>{window.location.href='student-panel.html';});
+    document.getElementById('logoutBtn')?.addEventListener('click',()=>{localStorage.removeItem('currentUser');location.reload();});
+  }else{
+    c.innerHTML=`<button class="cart-icon" id="cartBtn">🛒 <span id="cartCount">0</span></button>
+    <a href="login.html" class="btn-login">ورود</a><a href="register.html" class="btn-register">ثبت‌نام</a>`;
+  }
+}
+
+async function loadCart(){
+  if(!currentUser)return;
+  try{
+    const res=await fetch(`/api/get_cart.php?user_id=${currentUser.id}`);
+    cart=await res.json();
+    const cnt=document.getElementById('cartCount');
+    if(cnt)cnt.innerText=cart.reduce((s,i)=>s+i.quantity,0);
+  }catch(e){}
+}
+
+async function loadNews(){
+  if(!slug){document.getElementById('newsDetail').innerHTML='<p style="text-align:center;color:red;">خبر مشخص نشده</p>';return;}
+  try{
+    const res=await fetch(`/api/get_news_detail.php?slug=${encodeURIComponent(slug)}`);
+    if(!res.ok)throw new Error('HTTP error');
+    const news=await res.json();
+    if(!news||!news.id){document.getElementById('newsDetail').innerHTML='<p style="text-align:center;color:red;">خبر یافت نشد</p>';return;}
+
+    const fullTitle=(news.seo_title||news.title)+' | آپوژن';
+    document.title=fullTitle;
+    document.getElementById('pageTitle').innerText=fullTitle;
+    const desc=news.seo_description||(news.content||'').replace(/<[^>]+>/g,'').substring(0,155);
+    document.getElementById('metaDesc').setAttribute('content',desc);
+    document.getElementById('ogTitle').setAttribute('content',fullTitle);
+    document.getElementById('canonicalLink').setAttribute('href',`https://apogengroup.ir/news-detail.html?slug=${news.slug||news.id}`);
+    if(news.image)document.getElementById('ogImage').setAttribute('content',`https://apogengroup.ir/uploads/${news.image}`);
+
+    document.getElementById('newsSchema').textContent=JSON.stringify({
+      "@context":"https://schema.org",
+      "@type":"NewsArticle",
+      "headline":news.title,
+      "datePublished":news.created_at,
+      "image":news.image?`https://apogengroup.ir/uploads/${news.image}`:undefined,
+      "description":desc
+    });
+
+    document.getElementById('newsDetail').innerHTML=`
+      ${news.image?`<div class="news-image-frame"><img src="uploads/${news.image}" alt="${news.title}" onerror="this.parentElement.innerHTML='🗞️'"></div>`:''}
+      <h1>${news.title}</h1>
+      <div class="date">📅 ${news.created_at}</div>
+      <div class="content">${(news.content||'').replace(/\n/g,'<br>')}</div>
+      <div style="margin-top:20px;color:#7f8c8d;font-size:.9em;">👁 ${news.view_count||0} بازدید</div>
+    `;
+
+    const relC=document.getElementById('relatedList');
+    if(news.related_products&&news.related_products.length>0){
+      let html='';
+      news.related_products.forEach(p=>{
+        html+=`<div class="related-item">
+          <div class="img-frame">${p.image?`<img src="uploads/${p.image}" alt="${p.title}">`:'📦'}</div>
+          <div><a href="product-detail.html?slug=${p.slug||p.id}">${p.title}</a>
+          <div class="price">${Number(p.price).toLocaleString()} تومان</div></div>
+        </div>`;
+      });
+      relC.innerHTML=html;
+    }else{
+      relC.innerHTML='<p style="color:#888;">محصول مرتبطی یافت نشد.</p>';
+    }
+
+    loadComments(news.id);
+    renderCommentForm(news.id);
+  }catch(err){
+    console.error(err);
+    document.getElementById('newsDetail').innerHTML='<p style="text-align:center;color:red;">خطا در بارگذاری خبر</p>';
+  }
+}
+
+// ====== بخش نظرات ======
+async function loadComments(newsId){
+  const container=document.getElementById('commentsList');
+  try{
+    const res=await fetch(`/api/get_comments.php?target_type=news&target_id=${newsId}`);
+    const data=await res.json();
+    if(!data.success||!data.comments||data.comments.length===0){
+      container.innerHTML='<p style="color:#888;font-size:.9em;">هنوز نظری برای این خبر ثبت نشده است.</p>';
+      return;
+    }
+    let html='';
+    data.comments.forEach(c=>{
+      html+=`<div class="comment-item">
+        <div class="comment-head"><span class="comment-user">👤 ${c.user_name}</span><span class="comment-date">${c.created_at}</span></div>
+        <div class="comment-msg">${c.message}</div>
+        ${c.admin_reply?`<div class="comment-admin-reply"><b>پاسخ آپوژن:</b> ${c.admin_reply}</div>`:''}
+      </div>`;
+    });
+    container.innerHTML=html;
+  }catch(err){
+    container.innerHTML='<p style="color:#888;font-size:.9em;">خطا در بارگذاری نظرات.</p>';
+  }
+}
+
+function renderCommentForm(newsId){
+  const wrap=document.getElementById('commentFormWrap');
+  if(!currentUser){
+    wrap.innerHTML=`<div class="comment-locked-note">برای ثبت نظر باید <a href="login.html">وارد حساب کاربری</a> خود شوید.</div>`;
+    return;
+  }
+  wrap.innerHTML=`<div class="comment-form">
+    <textarea id="newCommentText" placeholder="نظر خود را درباره این خبر بنویسید..."></textarea>
+    <button id="submitCommentBtn">ارسال نظر</button>
+  </div>`;
+  document.getElementById('submitCommentBtn').addEventListener('click',async()=>{
+    const message=document.getElementById('newCommentText').value.trim();
+    if(message.length<2){showCustomMessage('لطفاً متن نظر را وارد کنید',2500);return;}
+    try{
+      const res=await fetch('/api/add_comment.php',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({user_id:currentUser.id,target_type:'news',target_id:newsId,message})
+      });
+      const data=await res.json();
+      showCustomMessage(data.message,3500);
+      if(data.success){document.getElementById('newCommentText').value='';}
+    }catch(err){showCustomMessage('خطا در ارتباط با سرور',3000);}
+  });
+}
+
+document.getElementById('telegramBtn')?.addEventListener('click',()=>window.open('https://t.me/Apogeninstitute','_blank'));
+document.getElementById('bleBtn')?.addEventListener('click',()=>window.open('https://ble.ir/join/ANs23Uw9ia','_blank'));
+document.getElementById('supportBtn')?.addEventListener('click',()=>window.open('https://ble.ir/apogenadmin','_blank'));
+
+fetchAndFixUserName();
+if(currentUser)loadCart();
+loadNews();
+</script>
+</body>
+</html>

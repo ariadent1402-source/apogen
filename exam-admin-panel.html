@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مدیریت آزمون | آپوژن</title>
+<script src="https://cdn.jsdelivr.net/npm/persian-date@1.1.0/dist/persian-date.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Tahoma','B Nazanin',sans-serif}
+body{background:#f0f2f8;color:#2c3e50}
+.header{background:white;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.05);position:sticky;top:0;z-index:100}
+.logo{font-size:1.3em;font-weight:bold;color:#1e3c72}.logo span{color:#37DEC0}
+.btn{background:#37DEC0;border:none;padding:8px 18px;border-radius:20px;color:white;cursor:pointer;font-size:.88em;transition:.2s;text-decoration:none;display:inline-block}
+.btn:hover{opacity:.85}.btn-danger{background:#e74c3c}.btn-edit{background:#f39c12}
+.btn-secondary{background:#7f8c8d}.btn-purple{background:#8e44ad}.btn-dark{background:#1e3c72}
+.btn-green{background:#27ae60}
+.layout{display:flex;min-height:calc(100vh - 56px)}
+.sidebar{width:220px;background:white;padding:18px 0;flex-shrink:0;box-shadow:2px 0 8px rgba(0,0,0,.05)}
+.sidebar a{display:flex;align-items:center;gap:10px;padding:11px 18px;color:#2c3e50;text-decoration:none;transition:.2s;border-right:3px solid transparent;font-size:.9em}
+.sidebar a:hover,.sidebar a.active{background:#e8f0fe;border-right-color:#37DEC0;color:#37DEC0}
+.main{flex:1;padding:22px;overflow-x:auto}
+.page{display:none}.page.active{display:block}
+.card{background:white;border-radius:14px;padding:20px;margin-bottom:20px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:20px}
+.stat{background:white;border-radius:12px;padding:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.05);border-right:4px solid #37DEC0}
+.stat.b{border-right-color:#3b82f6}.stat.p{border-right-color:#8e44ad}.stat.o{border-right-color:#f39c12}
+.stat-n{font-size:1.8em;font-weight:bold;color:#1e3c72}.stat-l{color:#7f8c8d;font-size:.82em;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:.88em}
+th,td{padding:9px 12px;border-bottom:1px solid #eee;text-align:center}
+th{background:#f8f9fa;font-weight:bold}td{vertical-align:middle}
+.badge{padding:3px 10px;border-radius:20px;font-size:.75em;color:white;display:inline-block}
+.badge-draft{background:#95a5a6}.badge-published{background:#3b82f6}.badge-active{background:#27ae60}
+.badge-ended{background:#e74c3c}.badge-archived{background:#7f8c8d}
+/* مودال */
+.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:1000;justify-content:center;align-items:flex-start;padding:24px 16px;overflow-y:auto}
+.modal-overlay.open{display:flex}
+.modal{background:white;border-radius:18px;padding:24px;width:100%;max-width:900px;margin:auto;box-shadow:0 8px 30px rgba(0,0,0,.15)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;border-bottom:1px solid #eee;padding-bottom:10px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.fg{margin-bottom:14px}
+.fg label{display:block;margin-bottom:5px;font-weight:bold;font-size:.88em;color:#2c3e50}
+.fg input,.fg select,.fg textarea{width:100%;padding:9px 12px;border:1px solid #dde;border-radius:8px;font-family:inherit;font-size:.9em}
+.fg textarea{resize:vertical;min-height:80px}
+/* تب */
+.tabs{display:flex;gap:0;border-bottom:2px solid #e0e7f7;margin-bottom:20px;flex-wrap:wrap;overflow-x:auto}
+.tab-btn{padding:10px 16px;background:none;border:none;cursor:pointer;font-size:.88em;color:#7f8c8d;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tab-btn.active{color:#1e3c72;border-bottom-color:#37DEC0;font-weight:bold}
+.tab-content{display:none}.tab-content.active{display:block}
+/* کلید پاسخ */
+.ak-row{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#f8faff;border-radius:8px;margin-bottom:5px}
+.ak-num{width:36px;height:36px;background:#1e3c72;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0;font-size:.85em}
+.ak-opts{display:flex;gap:4px;flex-wrap:wrap}
+.ak-opt{width:34px;height:34px;border:2px solid #dde;border-radius:8px;cursor:pointer;background:white;font-weight:bold;font-size:.88em;transition:.15s}
+.ak-opt:hover{border-color:#37DEC0;background:#e8fdf8}
+.ak-opt.selected{background:#37DEC0;color:white;border-color:#37DEC0}
+.ak-opt.selected-0{background:#e74c3c;color:white;border-color:#e74c3c}
+.ak-opt.selected-1{background:#37DEC0;color:white;border-color:#37DEC0}
+.ak-opt.selected-2{background:#3b82f6;color:white;border-color:#3b82f6}
+.ak-opt.selected-3{background:#f39c12;color:white;border-color:#f39c12}
+.ak-opt.selected-4{background:#8e44ad;color:white;border-color:#8e44ad}
+.ak-fast-input{border:1px solid #dde;border-radius:8px;padding:6px 10px;font-size:1em;letter-spacing:2px;font-family:monospace;width:100%;max-width:400px;margin-bottom:10px}
+.ak-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;max-height:55vh;overflow-y:auto;padding:4px}
+/* بانک سوال */
+.q-card{background:#f8faff;border-radius:12px;padding:16px;margin-bottom:14px;border:1px solid #e0e7f7}
+.q-card .q-text{font-size:1em;line-height:1.7;margin-bottom:12px;color:#1a1a2e}
+.q-opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.q-opt{padding:8px 12px;border-radius:8px;font-size:.88em;border:1px solid #dde;background:white}
+.q-opt.correct{background:#e8fdf8;border-color:#37DEC0;color:#1a8a6a;font-weight:bold}
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.filter-bar select,.filter-bar input{padding:7px 12px;border:1px solid #dde;border-radius:8px;font-size:.85em}
+/* کلاس‌ها */
+.class-card{background:white;border-radius:12px;padding:14px;border:1px solid #e0e7f7;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.pagination{display:flex;justify-content:center;gap:5px;margin-top:14px;flex-wrap:wrap}
+.page-btn{padding:5px 11px;border:1px solid #dde;background:white;border-radius:6px;cursor:pointer;font-size:.85em}
+.page-btn.active{background:#37DEC0;color:white;border-color:#37DEC0}
+.upload-area{border:2px dashed #dde;border-radius:12px;padding:20px;text-align:center;cursor:pointer;transition:.2s}
+.upload-area:hover{border-color:#37DEC0;background:#f8fffe}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#2c3e50;color:white;padding:11px 24px;border-radius:30px;z-index:9999;opacity:0;transition:.3s;font-size:.88em;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.diff-bar{height:7px;border-radius:4px;background:#e0e7f7;overflow:hidden;min-width:70px}
+.diff-fill{height:100%;border-radius:4px}
+@media(max-width:700px){.form-row,.form-row-3{grid-template-columns:1fr}.sidebar{width:58px}.sidebar span{display:none}.sidebar a{justify-content:center}.ak-grid{grid-template-columns:1fr}.q-opts-grid{grid-template-columns:1fr}}
+
+/* ===== Date Time Picker ===== */
+.jdp-wrap{position:relative;width:100%}
+.jdp-input{width:100%;padding:9px 36px 9px 12px;border:1px solid #dde;border-radius:8px;cursor:pointer;background:white;font-family:inherit;font-size:.9em;text-align:right}
+.jdp-panel{display:none;position:absolute;top:calc(100% + 4px);right:0;background:white;border-radius:14px;box-shadow:0 8px 40px rgba(0,0,0,.25);z-index:9999;min-width:305px;overflow:hidden;border:1px solid #e0e7f7}
+.jdp-panel.open{display:block}
+.jdp-hdr{background:linear-gradient(135deg,#1e3c72,#37DEC0);color:white;padding:11px 14px;display:flex;justify-content:space-between;align-items:center}
+.jdp-my{font-size:.92em;font-weight:bold}
+.jdp-nav{background:rgba(255,255,255,.18);border:none;color:white;font-size:1em;cursor:pointer;padding:3px 9px;border-radius:6px;line-height:1.4}
+.jdp-nav:hover{background:rgba(255,255,255,.32)}
+.jdp-wdays{display:grid;grid-template-columns:repeat(7,1fr);background:#f0f2f8;text-align:center;font-size:.7em;font-weight:bold;color:#7f8c8d;padding:4px 8px}
+.jdp-grid{display:grid;grid-template-columns:repeat(7,1fr);padding:6px 8px;gap:2px}
+.jdp-d{height:33px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:7px;font-size:.84em;border:2px solid transparent;background:none;transition:.12s;width:100%;color:#2c3e50}
+.jdp-d:hover{background:#e8fdf8;color:#1e3c72}
+.jdp-d.sel{background:#37DEC0;color:white;font-weight:bold;border-color:#37DEC0}
+.jdp-d.tod{border-color:#37DEC0;color:#1e3c72;font-weight:bold}
+.jdp-d.oth{color:#ddd;pointer-events:none}
+.jdp-time{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 14px;border-top:1px solid #eee;background:#f8faff}
+.jdp-tcol{display:flex;flex-direction:column;align-items:center;gap:3px}
+.jdp-tlabel{font-size:.7em;color:#888;font-weight:bold}
+.jdp-tval{font-size:1.25em;font-weight:bold;color:#1e3c72;background:#e8f0fe;border-radius:8px;padding:5px 10px;min-width:44px;text-align:center}
+.jdp-tbtn{background:none;border:1px solid #dde;border-radius:5px;cursor:pointer;padding:3px 9px;color:#37DEC0;line-height:1.2;font-size:.9em}
+.jdp-tbtn:hover{background:#37DEC0;color:white;border-color:#37DEC0}
+.jdp-colon{font-size:1.3em;font-weight:bold;color:#1e3c72;margin-top:12px}
+.jdp-foot{display:flex;gap:8px;padding:9px 14px;border-top:1px solid #eee;justify-content:flex-end}
+.jdp-ok{background:#37DEC0;color:white;border:none;padding:7px 18px;border-radius:20px;cursor:pointer;font-size:.85em;font-family:inherit}
+.jdp-clr{background:#f0f2f8;color:#555;border:none;padding:7px 14px;border-radius:20px;cursor:pointer;font-size:.85em;font-family:inherit}
+</style>
+</head>
+<body>
+<div class="header">
+    <div class="logo">آپوژن <span>| مدیریت آزمون</span></div>
+    <button class="btn btn-dark" onclick="location.href='admin-panel.html'">← پنل اصلی</button>
+</div>
+<div class="layout">
+<div class="sidebar">
+    <a href="#" data-page="exams" class="active">📋 <span>آزمون‌ها</span></a>
+    <a href="#" data-page="classes">👨‍👩‍👧 <span>کلاس‌ها</span></a>
+    <a href="#" data-page="question-bank">🗂️ <span>بانک سوال</span></a>
+    <a href="#" data-page="reports">📊 <span>گزارشات</span></a>
+</div>
+<div class="main">
+
+<!-- آزمون‌ها -->
+<div id="page-exams" class="page active">
+    <div class="card">
+        <div class="card-header">
+            <h3>📋 مدیریت آزمون‌ها</h3>
+            <button class="btn" onclick="openExamModal()">➕ آزمون جدید</button>
+        </div>
+        <div class="filter-bar">
+            <select id="filterStatus" onchange="loadExams(1)">
+                <option value="">همه وضعیت‌ها</option>
+                <option value="draft">پیش‌نویس</option>
+                <option value="published">منتشر شده</option>
+                <option value="active">فعال</option>
+                <option value="ended">پایان یافته</option>
+                <option value="archived">آرشیو</option>
+            </select>
+            <input type="text" id="searchExam" placeholder="🔍 جستجو..." oninput="loadExams(1)">
+        </div>
+        <div id="examsTable" style="overflow-x:auto"></div>
+        <div class="pagination" id="examsPagination"></div>
+    </div>
+</div>
+
+<!-- کلاس‌ها -->
+<div id="page-classes" class="page">
+    <div class="card">
+        <div class="card-header">
+            <h3>👨‍👩‍👧 مدیریت کلاس‌ها</h3>
+            <button class="btn" onclick="openClassModal()">➕ کلاس جدید</button>
+        </div>
+        <p style="color:#888;font-size:.85em;margin-bottom:14px">کلاس‌ها برای گروه‌بندی دانشجویان و اختصاص آزمون به آن‌ها استفاده می‌شوند.</p>
+        <div id="classesList"></div>
+    </div>
+</div>
+
+<!-- بانک سوال -->
+<div id="page-question-bank" class="page">
+    <div class="card">
+        <div class="card-header">
+            <h3>🗂️ بانک سوالات</h3>
+            <div style="display:flex;gap:8px">
+                <button class="btn" onclick="openBankModal()">➕ سوال جدید</button>
+                <button class="btn btn-secondary" onclick="openBankImport()">📥 ورود گروهی</button>
+            </div>
+        </div>
+        <div class="filter-bar">
+            <select id="bankFieldF"   onchange="bankLoadSubjects()"><option value="">همه رشته‌ها</option></select>
+            <select id="bankSubjectF" onchange="bankLoadChapters()"><option value="">همه درس‌ها</option></select>
+            <select id="bankChapterF" onchange="bankLoadTopics()"><option value="">همه فصل‌ها</option></select>
+            <select id="bankTopicF"   onchange="loadBank(1)"><option value="">همه مباحث</option></select>
+            <select id="bankDiff"     onchange="loadBank(1)"><option value="">همه سطوح</option><option value="easy">آسان</option><option value="medium">متوسط</option><option value="hard">سخت</option></select>
+            <input type="text" id="bankSearch" placeholder="🔍 جستجو..." oninput="loadBank(1)">
+            <input type="text" id="bankSourceYear" placeholder="سال (مثال: 1402)" style="width:120px;padding:7px;border:1px solid #dde;border-radius:8px;font-size:.85em" oninput="loadBank(1)">
+        </div>
+        <div id="bankTable"></div>
+        <div class="pagination" id="bankPagination"></div>
+    </div>
+</div>
+
+<!-- گزارشات -->
+<div id="page-reports" class="page">
+    <div class="card">
+        <div class="card-header">
+            <h3>📊 گزارش آزمون</h3>
+            <div style="display:flex;gap:8px;align-items:center">
+                <select id="reportExamSel" style="padding:7px;border:1px solid #dde;border-radius:8px"><option value="">انتخاب آزمون...</option></select>
+                <button class="btn" onclick="loadReport()">🔍 بارگذاری</button>
+            </div>
+        </div>
+        <div id="reportContent"></div>
+    </div>
+</div>
+</div>
+</div>
+
+<!-- ===== مودال آزمون ===== -->
+<div class="modal-overlay" id="examModal">
+<div class="modal">
+    <div class="modal-header">
+        <h3 id="examModalTitle">آزمون جدید</h3>
+        <button class="btn btn-danger" onclick="closeExamModal()">✕</button>
+    </div>
+    <div class="tabs" id="examTabs">
+        <button class="tab-btn active" data-tab="tab-info">📋 اطلاعات</button>
+        <button class="tab-btn" data-tab="tab-settings">⚙️ تنظیمات</button>
+        <button class="tab-btn" data-tab="tab-questions">🔑 کلید پاسخ</button>
+        <button class="tab-btn" data-tab="tab-lessons">📚 دروس</button>
+        <button class="tab-btn" data-tab="tab-subgroups">📐 زیرگروه‌ها</button>
+        <button class="tab-btn" data-tab="tab-access">🔐 دسترسی</button>
+        <button class="tab-btn" data-tab="tab-files">📎 فایل‌ها</button>
+        <button class="tab-btn" data-tab="tab-participants">👥 شرکت‌کنندگان</button>
+    </div>
+
+    <!-- اطلاعات پایه -->
+    <div class="tab-content active" id="tab-info">
+        <input type="hidden" id="examId">
+        <div class="form-row">
+            <div class="fg"><label>عنوان آزمون *</label><input type="text" id="eTitle"></div>
+            <div class="fg"><label>دسته‌بندی</label><input type="text" id="eCategory"></div>
+        </div>
+        <div class="fg"><label>توضیحات</label><textarea id="eDesc" rows="3"></textarea></div>
+        <div class="form-row-3">
+            <div class="fg"><label>مقطع</label><input type="text" id="eLevel"></div>
+            <div class="fg"><label>رشته</label><input type="text" id="eGrade"></div>
+            <div class="fg"><label>سال</label><input type="number" id="eYear" value="1403"></div>
+        </div>
+        <div class="form-row">
+            <div class="fg"><label>نوع آزمون</label>
+                <select id="eType" onchange="toggleExamType()">
+                    <option value="online">آنلاین (سوالات در سیستم)</option>
+                    <option value="pdf">PDF (فایل سوالات)</option>
+                </select>
+            </div>
+            <div class="fg"><label>وضعیت</label>
+                <select id="eStatus">
+                    <option value="draft">پیش‌نویس</option>
+                    <option value="published">منتشر شده</option>
+                    <option value="active">فعال</option>
+                    <option value="ended">پایان یافته</option>
+                    <option value="archived">آرشیو</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="fg"><label>تاریخ و ساعت شروع</label><div class="jdp-wrap"><input type="text" id="eStartAt" class="jdp-input" placeholder="انتخاب تاریخ و ساعت..." readonly onclick="openJDP('eStartAt')"><div id="jdp_eStartAt" class="jdp-panel"></div></div></div>
+            <div class="fg"><label>تاریخ و ساعت پایان</label><div class="jdp-wrap"><input type="text" id="eEndAt" class="jdp-input" placeholder="انتخاب تاریخ و ساعت..." readonly onclick="openJDP('eEndAt')"><div id="jdp_eEndAt" class="jdp-panel"></div></div></div>
+        </div>
+        <div class="form-row-3">
+            <div class="fg"><label>مدت آزمون (دقیقه)</label><input type="number" id="eDuration" value="60"></div>
+            <div class="fg"><label>حداکثر دفعات شرکت</label><input type="number" id="eMaxAttempts" value="1"></div>
+            <div class="fg"><label>زمان اضافه (دقیقه)</label><input type="number" id="eExtra" value="0"></div>
+        </div>
+        <div class="form-row">
+            <div class="fg"><label>زمان انتشار نتایج</label><div class="jdp-wrap"><input type="text" id="eResultAt" class="jdp-input" placeholder="انتخاب تاریخ و ساعت..." readonly onclick="openJDP('eResultAt')"><div id="jdp_eResultAt" class="jdp-panel"></div></div></div>
+            <div class="fg"><label>زمان انتشار پاسخنامه</label><div class="jdp-wrap"><input type="text" id="eAnswerAt" class="jdp-input" placeholder="انتخاب تاریخ و ساعت..." readonly onclick="openJDP('eAnswerAt')"><div id="jdp_eAnswerAt" class="jdp-panel"></div></div></div>
+        </div>
+        <!-- آزمون شناور -->
+        <div style="background:#fef9e7;border-right:4px solid #f39c12;padding:12px;border-radius:8px;margin-bottom:14px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+                <input type="checkbox" id="eFloating" style="width:18px;height:18px">
+                <label for="eFloating" style="font-weight:bold;cursor:pointer">🔄 آزمون شناور (ورود در بازه زمانی)</label>
+            </div>
+            <p style="font-size:.83em;color:#888;margin-bottom:8px">دانشجویان می‌توانند در هر زمانی در طول بازه شروع تا پایان آزمون وارد شوند و زمان آن‌ها از لحظه شروعشان محاسبه می‌شود.</p>
+            <div class="fg" id="floatingWindowArea" style="display:none">
+                <label>پنجره زمانی (دقیقه) — حداکثر زمان اجرای آزمون برای هر نفر</label>
+                <input type="number" id="eFloatingWindow" value="180" min="10">
+            </div>
+        </div>
+        <div id="pdfCountArea">
+            <div class="form-row">
+                <div class="fg"><label>تعداد سوالات</label><input type="number" id="eQCount" value="0" min="0"></div>
+                <div class="fg"><label>تعداد گزینه‌ها</label><input type="number" id="eOptCount" value="4" min="2" max="5"></div>
+            </div>
+        </div>
+        <button class="btn" onclick="saveExamInfo()">💾 ذخیره اطلاعات</button>
+    </div>
+
+    <!-- تنظیمات -->
+    <div class="tab-content" id="tab-settings">
+        <div class="form-row-3">
+            <div class="fg"><label>نمره سوال صحیح</label><input type="number" id="eScoreCorrect" value="3" step="0.25"></div>
+            <div class="fg"><label>نمره منفی غلط</label><input type="number" id="eScoreWrong" value="1" step="0.25"></div>
+            <div class="fg"><label>نمره منفی فعال</label><select id="eNegative"><option value="1">بله</option><option value="0">خیر</option></select></div>
+        </div>
+        <div class="form-row-3">
+            <div class="fg"><label>تصادفی سوالات</label><select id="eShuffleQ"><option value="0">خیر</option><option value="1">بله</option></select></div>
+            <div class="fg"><label>تصادفی گزینه‌ها</label><select id="eShuffleO"><option value="0">خیر</option><option value="1">بله</option></select></div>
+            <div class="fg"><label>امکان بازگشت</label><select id="eAllowBack"><option value="1">بله</option><option value="0">خیر</option></select></div>
+        </div>
+        <div class="form-row-3">
+            <div class="fg"><label>ذخیره خودکار</label><select id="eAutoSave"><option value="1">بله</option><option value="0">خیر</option></select></div>
+            <div class="fg"><label>نمایش تایمر</label><select id="eShowTimer"><option value="1">بله</option><option value="0">خیر</option></select></div>
+        </div>
+        <hr style="margin:16px 0;border-color:#eee">
+        <h4 style="color:#1e3c72;margin-bottom:12px">📋 تنظیمات کارنامه و نمایش</h4>
+        <p style="font-size:.83em;color:#888;margin-bottom:12px">مشخص کنید چه اطلاعاتی در کارنامه دانشجو نمایش داده شود</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px" id="karnamehSettings">
+            <label style="display:flex;align-items:center;gap:8px;background:#f8faff;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.88em"><input type="checkbox" id="ks_score" checked style="width:16px;height:16px"> نمره نهایی</label>
+            <label style="display:flex;align-items:center;gap:8px;background:#f8faff;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.88em"><input type="checkbox" id="ks_percent" checked> درصد کل</label>
+            <label style="display:flex;align-items:center;gap:8px;background:#f8faff;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.88em"><input type="checkbox" id="ks_rank"> رتبه کاربر</label>
+            <label style="display:flex;align-items:center;gap:8px;background:#f8faff;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.88em"><input type="checkbox" id="ks_participant_count"> تعداد شرکت‌کنندگان</label>
+            <label style="display:flex;align-items:center;gap:8px;background:#f8faff;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.88em"><input type="checkbox" id="ks_lesson_percent" checked> درصد هر درس</label>
+            <label style="display:flex;align-items:center;gap:8px;background:#f8faff;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.88em"><input type="checkbox" id="ks_subgroup" checked> نتایج زیرگروه‌ها</label>
+            <label style="display:flex;align-items:center;gap:8px;background:#f8faff;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.88em"><input type="checkbox" id="ks_wrong_list"> لیست سوالات غلط</label>
+            <label style="display:flex;align-items:center;gap:8px;background:#f8faff;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.88em"><input type="checkbox" id="ks_answer_key"> پاسخنامه (کلید)</label>
+            <label style="display:flex;align-items:center;gap:8px;background:#f8faff;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.88em"><input type="checkbox" id="ks_traz"> تراز هر زیرگروه</label>
+        </div>
+        <hr style="margin:16px 0;border-color:#eee">
+        <h4 style="color:#1e3c72;margin-bottom:12px">📄 تنظیمات پاسخنامه</h4>
+        <div class="form-row">
+            <div class="fg"><label>زمان انتشار پاسخنامه</label><div class="jdp-wrap"><input type="text" id="eAnswerAt2" class="jdp-input" placeholder="انتخاب تاریخ و ساعت..." readonly onclick="openJDP('eAnswerAt2')"><div id="jdp_eAnswerAt2" class="jdp-panel"></div></div><small style="color:#888">اگر خالی باشد از تنظیم اطلاعات پایه استفاده می‌شود</small></div>
+            <div class="fg"><label>نمایش پاسخنامه برای</label>
+                <select id="eAnswerVisibility">
+                    <option value="all">همه</option>
+                    <option value="participants">فقط شرکت‌کنندگان</option>
+                    <option value="submitted">فقط تحویل‌دهندگان</option>
+                    <option value="none">هیچ‌کس</option>
+                </select>
+            </div>
+        </div>
+        <button class="btn" onclick="saveExamInfo()">💾 ذخیره تنظیمات</button>
+    </div>
+
+    <!-- کلید پاسخ -->
+    <div class="tab-content" id="tab-questions">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+            <div>
+                <p style="font-weight:bold;color:#1e3c72;margin-bottom:6px">روش سریع — وارد کردن پشت‌سرهم:</p>
+                <p style="font-size:.82em;color:#888;margin-bottom:8px">مثال: <code style="background:#f0f0f0;padding:2px 6px;border-radius:4px">13241234</code> = سوال ۱ گزینه ۱، سوال ۲ گزینه ۳، ...</p>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                    <input type="text" id="fastKeyInput" class="ak-fast-input" placeholder="مثال: 1234321..." oninput="applyFastKey(this.value)">
+                    <button class="btn btn-secondary" onclick="document.getElementById('fastKeyInput').value='';clearFastKey()">پاک کردن</button>
+                </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-secondary" onclick="loadBankToExam()">📚 از بانک سوال</button>
+                <button class="btn" onclick="saveAnswerKey()">💾 ذخیره کلید</button>
+            </div>
+        </div>
+        <div class="ak-grid" id="answerKeyGrid"></div>
+    </div>
+
+    <!-- دروس -->
+    <div class="tab-content" id="tab-lessons">
+        <p style="color:#888;font-size:.85em;margin-bottom:12px">محدوده سوالات هر درس را مشخص کنید. سیستم خودکار سوال‌ها را به درس متصل می‌کند.</p>
+        <div id="lessonRows"></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="btn btn-secondary" onclick="addLessonRow()">➕ افزودن درس</button>
+            <button class="btn" onclick="saveLessons()">💾 ذخیره دروس</button>
+        </div>
+    </div>
+
+    <!-- زیرگروه‌ها -->
+    <div class="tab-content" id="tab-subgroups">
+        <p style="color:#888;font-size:.85em;margin-bottom:12px">زیرگروه‌ها برای محاسبه تراز و رتبه استفاده می‌شوند.</p>
+        <div id="subgroupBlocks"></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="btn btn-secondary" onclick="addSubgroupBlock()">➕ افزودن زیرگروه</button>
+            <button class="btn" onclick="saveSubgroups()">💾 ذخیره</button>
+        </div>
+    </div>
+
+    <!-- دسترسی -->
+    <div class="tab-content" id="tab-access">
+        <p style="color:#888;font-size:.85em;margin-bottom:14px">مشخص کنید چه کسانی به این آزمون دسترسی دارند. با خرید محصول یا عضویت در کلاس، آزمون خودکار فعال می‌شود.</p>
+        <div id="examAccessRules" style="margin-bottom:14px"></div>
+        <div style="background:#f8faff;border-radius:12px;padding:14px;border:1px solid #e0e7f7">
+            <h4 style="margin-bottom:10px;color:#1e3c72">➕ افزودن قانون دسترسی</h4>
+            <div class="form-row">
+                <div class="fg"><label>نوع دسترسی</label>
+                    <select id="accessType" onchange="loadAccessOptions()">
+                        <option value="class">کلاس</option>
+                        <option value="product">محصول</option>
+                        <option value="user">کاربر خاص</option>
+                    </select>
+                </div>
+                <div class="fg"><label>انتخاب</label>
+                    <select id="accessRefId"><option value="">در حال بارگذاری...</option></select>
+                </div>
+            </div>
+            <button class="btn" onclick="addAccessRule()">➕ افزودن</button>
+        </div>
+        <div style="margin-top:14px">
+            <button class="btn btn-green" onclick="saveAccessRules()">💾 ذخیره و sync شرکت‌کنندگان</button>
+        </div>
+    </div>
+
+    <!-- فایل‌ها -->
+    <div class="tab-content" id="tab-files">
+        <div class="upload-area" onclick="document.getElementById('fileUploadInput').click()">
+            <p>📁 کلیک کنید یا فایل را اینجا بکشید</p>
+            <p style="font-size:.82em;color:#888;margin-top:6px">PDF, ZIP, DOC, XLSX — حداکثر ۵۰ مگابایت</p>
+        </div>
+        <input type="file" id="fileUploadInput" style="display:none" accept=".pdf,.zip,.doc,.docx,.xlsx,.jpg,.jpeg,.png" onchange="uploadFile(this)">
+        <div class="form-row" style="margin-top:12px">
+            <div class="fg"><label>عنوان فایل</label><input type="text" id="fileTitle"></div>
+            <div class="fg"><label>نوع فایل</label>
+                <select id="fileType"><option value="questions_pdf">PDF سوالات</option><option value="answers_pdf">PDF پاسخنامه</option><option value="attachment">ضمیمه</option></select>
+            </div>
+        </div>
+        <div class="fg"><label>قابل دانلود</label>
+            <select id="fileDownloadWhen"><option value="always">همیشه</option><option value="after_exam">بعد از آزمون</option><option value="after_results">بعد از نتایج</option><option value="participants_only">فقط شرکت‌کنندگان</option><option value="disabled">غیرفعال</option></select>
+        </div>
+        <div style="background:#e0e7f7;border-radius:10px;height:6px;overflow:hidden;margin-bottom:10px;display:none" id="uploadProgress"><div id="uploadFill" style="height:100%;background:linear-gradient(90deg,#37DEC0,#1e3c72);transition:width .3s;width:0%"></div></div>
+        <div id="filesList" style="margin-top:10px"></div>
+    </div>
+
+    <!-- شرکت‌کنندگان -->
+    <div class="tab-content" id="tab-participants">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center">
+            <button class="btn btn-secondary" onclick="loadParticipants()">🔄 بروزرسانی</button>
+            <button class="btn btn-purple" onclick="calculateResults()">🧮 محاسبه نتایج</button>
+            <div id="participantCountBadge" style="background:#e8f0fe;padding:6px 14px;border-radius:20px;font-size:.85em;color:#1e3c72;font-weight:bold"></div>
+        </div>
+        <div id="participantsList" style="overflow-x:auto"></div>
+    </div>
+</div>
+</div>
+
+<!-- مودال نمایش آزمون کامل -->
+<div class="modal-overlay" id="examPreviewModal">
+<div class="modal" style="max-width:960px">
+    <div class="modal-header">
+        <h3 id="examPreviewTitle">نمایش آزمون</h3>
+        <div style="display:flex;gap:8px">
+            <button class="btn btn-secondary" onclick="printExamPreview()">🖨️ چاپ</button>
+            <button class="btn btn-danger" onclick="document.getElementById('examPreviewModal').classList.remove('open')">✕</button>
+        </div>
+    </div>
+    <div id="examPreviewContent" style="max-height:75vh;overflow-y:auto"></div>
+</div>
+</div>
+
+<!-- مودال بانک سوال -->
+<div class="modal-overlay" id="bankModal">
+<div class="modal">
+    <div class="modal-header">
+        <h3 id="bankModalTitle">سوال جدید</h3>
+        <button class="btn btn-danger" onclick="closeBankModal()">✕ بستن</button>
+    </div>
+    <input type="hidden" id="bankQId">
+    <!-- دسته‌بندی آبشاری -->
+    <div class="form-row">
+        <div class="fg"><label>رشته</label><select id="bkField" onchange="bkLoadSubjects()"><option value="">انتخاب...</option></select></div>
+        <div class="fg"><label>درس</label><select id="bkSubject" onchange="bkLoadChapters()"><option value="">ابتدا رشته انتخاب کنید</option></select></div>
+    </div>
+    <div class="form-row">
+        <div class="fg"><label>فصل</label><select id="bkChapter" onchange="bkLoadTopics()"><option value="">ابتدا درس انتخاب کنید</option></select></div>
+        <div class="fg"><label>مبحث</label><select id="bkTopic"><option value="">ابتدا فصل انتخاب کنید</option></select></div>
+    </div>
+    <!-- سوال -->
+    <div class="q-card" style="margin-bottom:14px">
+        <div class="fg"><label>متن سوال *</label><textarea id="bankQ" rows="4" placeholder="متن سوال را وارد کنید..."></textarea></div>
+        <div class="fg"><label>تصویر سوال (آدرس فایل)</label><input type="text" id="bankQImg" placeholder="مثال: uploads/q1.jpg"></div>
+        <div class="q-opts-grid">
+            <div class="fg"><label>① گزینه ۱</label><input type="text" id="bankO1"></div>
+            <div class="fg"><label>② گزینه ۲</label><input type="text" id="bankO2"></div>
+            <div class="fg"><label>③ گزینه ۳</label><input type="text" id="bankO3"></div>
+            <div class="fg"><label>④ گزینه ۴</label><input type="text" id="bankO4"></div>
+        </div>
+        <div class="form-row">
+            <div class="fg"><label>پاسخ صحیح *</label>
+                <select id="bankCA"><option value="1">① گزینه ۱</option><option value="2">② گزینه ۲</option><option value="3">③ گزینه ۳</option><option value="4">④ گزینه ۴</option></select>
+            </div>
+            <div class="fg"><label>سطح سختی</label>
+                <select id="bankDiff2"><option value="easy">🟢 آسان</option><option value="medium" selected>🟡 متوسط</option><option value="hard">🔴 سخت</option></select>
+            </div>
+        </div>
+    </div>
+    <div class="form-row">
+        <div class="fg"><label>منبع آزمون</label><input type="text" id="bankSrc" placeholder="مثال: سراسری 1402"></div>
+        <div class="fg"><label>سال</label><input type="number" id="bankYr"></div>
+    </div>
+    <div class="fg"><label>پاسخ تشریحی</label><textarea id="bankExpl" rows="3"></textarea></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" onclick="saveBankQuestion()">💾 ذخیره و سوال بعدی</button>
+        <button class="btn btn-secondary" onclick="closeBankModal()">بستن</button>
+    </div>
+    <p style="color:#37DEC0;font-size:.82em;margin-top:8px" id="bankSaveMsg"></p>
+</div>
+</div>
+
+<!-- مودال ورود گروهی بانک -->
+<div class="modal-overlay" id="bankImportModal">
+<div class="modal">
+    <div class="modal-header"><h3>📥 ورود گروهی سوالات</h3><button class="btn btn-danger" onclick="document.getElementById('bankImportModal').classList.remove('open')">✕</button></div>
+    <div class="form-row">
+        <div class="fg"><label>رشته</label><select id="impField" onchange="impLoadSubjects()"><option value="">انتخاب...</option></select></div>
+        <div class="fg"><label>درس</label><select id="impSubject" onchange="impLoadChapters()"><option value="">ابتدا رشته...</option></select></div>
+    </div>
+    <div class="form-row">
+        <div class="fg"><label>فصل</label><select id="impChapter" onchange="impLoadTopics()"><option value="">ابتدا درس...</option></select></div>
+        <div class="fg"><label>مبحث</label><select id="impTopic"><option value="">ابتدا فصل...</option></select></div>
+    </div>
+    <div class="fg">
+        <label>داده JSON (آرایه‌ای از سوالات)</label>
+        <p style="font-size:.8em;color:#888;margin-bottom:6px">فرمت: <code>[{"question_text":"...","option_1":"...","option_2":"...","option_3":"...","option_4":"...","correct_answer":2,"difficulty":"medium"}]</code></p>
+        <textarea id="impJson" rows="10" placeholder='[{"question_text":"سوال اول","option_1":"الف","option_2":"ب","option_3":"ج","option_4":"د","correct_answer":2}]' style="font-family:monospace;font-size:.85em"></textarea>
+    </div>
+    <button class="btn" onclick="submitBankImport()">📥 وارد کردن</button>
+</div>
+</div>
+
+<!-- مودال کلاس -->
+<div class="modal-overlay" id="classModal">
+<div class="modal" style="max-width:600px">
+    <div class="modal-header"><h3 id="classModalTitle">کلاس جدید</h3><button class="btn btn-danger" onclick="closeClassModal()">✕</button></div>
+    <input type="hidden" id="classId">
+    <div class="fg"><label>نام کلاس *</label><input type="text" id="className"></div>
+    <div class="fg"><label>توضیحات</label><textarea id="classDesc" rows="3"></textarea></div>
+    <button class="btn" onclick="saveClass()">💾 ذخیره</button>
+    <div id="classMembers" style="margin-top:20px;display:none">
+        <h4 style="margin-bottom:10px">👥 اعضای کلاس</h4>
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+            <button class="btn" onclick="openUserPickerForClass()">👥 انتخاب از لیست کاربران</button>
+            <button class="btn btn-secondary" onclick="addMemberByProduct()">📦 افزودن از محصول</button>
+        </div>
+        <!-- جستجوی کاربر -->
+        <div style="margin-bottom:10px">
+            <input type="text" id="classUserSearch" placeholder="🔍 جستجوی کاربر برای افزودن..." style="width:100%;padding:8px 12px;border:1px solid #dde;border-radius:8px;font-size:.88em" oninput="searchUsersForClass(this.value)">
+            <div id="classUserResults" style="border:1px solid #dde;border-radius:8px;max-height:180px;overflow-y:auto;display:none;background:white;margin-top:4px"></div>
+        </div>
+        <div id="classMembersList"></div>
+    </div>
+</div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script>
+'use strict';
+// ===== ابزار =====
+function showToast(msg,err=false){const t=document.getElementById('toast');t.textContent=msg;t.style.background=err?'#e74c3c':'#2c3e50';t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),3500);}
+async function api(url,opts={}){try{const r=await fetch(url,{headers:{'Content-Type':'application/json'},credentials:'include',...opts});const j=await r.json();return j;}catch(e){showToast('خطای شبکه',true);return null;}}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function pad(n){return String(n).padStart(2,'0');}
+// ========== DATE TIME PICKER شمسی ==========
+const J_MONTH_NAMES=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const J_DAYS_IN_MONTH=[31,31,31,31,31,31,30,30,30,30,30,29];
+const WEEKDAY_NAMES=['ش','ی','د','س','چ','پ','ج'];
+// ========== DATE TIME PICKER شمسی ==========
+const JM=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const JDM=[31,31,31,31,31,31,30,30,30,30,30,29];
+const WD=['ش','ی','د','س','چ','پ','ج'];
+const jdpState={};// {inputId: {y,m,d,h,min}}
+
+function openJDP(inputId){
+    const input=document.getElementById(inputId);
+    const panel=document.getElementById('jdp_'+inputId);
+    if(!input||!panel)return;
+    // close others
+    document.querySelectorAll('.jdp-panel.open').forEach(p=>{if(p!==panel)p.classList.remove('open');});
+    if(panel.classList.contains('open')){panel.classList.remove('open');return;}
+    // parse current value
+    const val=input.value;
+    const m=val.match(/(\d{4})\/(\d{1,2})\/(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/);
+    const tod=jTodayObj();
+    if(m){jdpState[inputId]={y:+m[1],mo:+m[2],d:+m[3],h:+(m[4]||0),min:Math.floor(+(m[5]||0)/5)*5};}
+    else{jdpState[inputId]={y:tod.y,mo:tod.mo,d:0,h:0,min:0};}
+    jdpState[inputId].viewY=jdpState[inputId].y;
+    jdpState[inputId].viewMo=jdpState[inputId].mo;
+    renderJDPPanel(inputId);
+    panel.classList.add('open');
+    panel.onclick=function(e){e.stopPropagation();};
+    // close on outside click
+    setTimeout(()=>{
+        function outsideClick(e){
+            if(!panel.contains(e.target)&&e.target!==input){
+                panel.classList.remove('open');
+                document.removeEventListener('click',outsideClick);
+            }
+        }
+        document.addEventListener('click',outsideClick);
+    },50);
+}
+
+function renderJDPPanel(id){
+    const s=jdpState[id]; if(!s)return;
+    const panel=document.getElementById('jdp_'+id); if(!panel)return;
+    const vy=s.viewY||s.y, vm=s.viewMo||s.mo;
+    const daysInMonth=JDM[vm-1]+(vm===12&&jIsLeap(vy)?1:0);
+    const firstWD=jFirstWeekday(vy,vm);
+    const tod=jTodayObj();
+    let days='';
+    for(let i=0;i<firstWD;i++) days+=`<div class="jdp-d oth"></div>`;
+    for(let d=1;d<=daysInMonth;d++){
+        const isSel=d===s.d&&vm===s.mo&&vy===s.y;
+        const isTod=d===tod.d&&vm===tod.mo&&vy===tod.y;
+        days+=`<button type="button" class="jdp-d${isSel?' sel':isTod?' tod':''}" onclick="jdpPick('${id}',${d})">${d}</button>`;
+    }
+    panel.innerHTML=`
+    <div class="jdp-hdr">
+        <button type="button" class="jdp-nav" onclick="jdpNav('${id}',1)">&#x276E;</button>
+        <span class="jdp-my">${JM[vm-1]} ${vy}</span>
+        <button type="button" class="jdp-nav" onclick="jdpNav('${id}',-1)">&#x276F;</button>
+    </div>
+    <div class="jdp-wdays">${WD.map(w=>`<div>${w}</div>`).join('')}</div>
+    <div class="jdp-grid">${days}</div>
+    <div class="jdp-time">
+        <div class="jdp-tcol">
+            <span class="jdp-tlabel">ساعت</span>
+            <button type="button" class="jdp-tbtn" onclick="jdpH('${id}',1)">▲</button>
+            <div class="jdp-tval">${pad(s.h)}</div>
+            <button type="button" class="jdp-tbtn" onclick="jdpH('${id}',-1)">▼</button>
+        </div>
+        <div class="jdp-colon">:</div>
+        <div class="jdp-tcol">
+            <span class="jdp-tlabel">دقیقه</span>
+            <button type="button" class="jdp-tbtn" onclick="jdpMin('${id}',1)">▲</button>
+            <div class="jdp-tval">${pad(s.min)}</div>
+            <button type="button" class="jdp-tbtn" onclick="jdpMin('${id}',-1)">▼</button>
+        </div>
+    </div>
+    <div class="jdp-foot">
+        <button type="button" class="jdp-clr" onclick="jdpClear('${id}')">پاک</button>
+        <button type="button" class="jdp-ok" onclick="jdpConfirm('${id}')">✓ تایید</button>
+    </div>`;
+}
+
+function jdpPick(id,d){const s=jdpState[id];s.d=d;s.y=s.viewY;s.mo=s.viewMo;renderJDPPanel(id);}
+function jdpNav(id,dir){const s=jdpState[id];s.viewMo+=dir;if(s.viewMo>12){s.viewMo=1;s.viewY++;}if(s.viewMo<1){s.viewMo=12;s.viewY--;}renderJDPPanel(id);}
+function jdpH(id,dir){const s=jdpState[id];s.h=(s.h+dir+24)%24;renderJDPPanel(id);}
+function jdpMin(id,dir){const s=jdpState[id];s.min=(s.min+dir*5+60)%60;renderJDPPanel(id);}
+function jdpConfirm(id){
+    const s=jdpState[id];
+    if(!s||!s.d){showToast('لطفاً روز را انتخاب کنید',true);return;}
+    const input=document.getElementById(id);
+    if(input) input.value=`${s.y}/${pad(s.mo)}/${pad(s.d)} ${pad(s.h)}:${pad(s.min)}`;
+    document.getElementById('jdp_'+id)?.classList.remove('open');
+}
+function jdpClear(id){
+    const input=document.getElementById(id);
+    if(input) input.value='';
+    if(jdpState[id]) jdpState[id].d=0;
+    document.getElementById('jdp_'+id)?.classList.remove('open');
+}
+function gregorianToJalaliObj(gy,gm,gd){
+    const g2=[0,31,(gy%4==0&&gy%100!=0||gy%400==0)?29:28,31,30,31,30,31,31,30,31,30,31];
+    let jy=gy-1600,jm,jd,g_day_no,j_day_no,j_np,i;
+    gy-=1600;gm--;gd--;
+    g_day_no=365*gy+Math.floor((gy+3)/4)-Math.floor((gy+99)/100)+Math.floor((gy+399)/400);
+    for(i=0;i<gm;++i)g_day_no+=g2[i+1];
+    if(gm>1&&((gy%4==0&&gy%100!=0)||gy%400==0))++g_day_no;
+    g_day_no+=gd;
+    j_day_no=g_day_no-79;
+    j_np=Math.floor(j_day_no/12053);j_day_no%=12053;
+    jy=979+33*j_np+4*Math.floor(j_day_no/1461);
+    j_day_no%=1461;
+    if(j_day_no>=366){jy+=Math.floor((j_day_no-1)/365);j_day_no=(j_day_no-1)%365;}
+    const jdays=[31,31,31,31,31,31,30,30,30,30,30,29];
+    for(i=0;i<11&&j_day_no>=jdays[i];++i)j_day_no-=jdays[i];
+    jm=i+1;jd=j_day_no+1;
+    return{y:jy,mo:jm,d:jd};
+}
+function jalaliToGregorianObj(jy,jm,jd){
+    const jdays=[31,31,31,31,31,31,30,30,30,30,30,29];
+    let jy2=jy-979,jm2=jm-1,jd2=jd-1;
+    let j_day_no=365*jy2+Math.floor(jy2/33)*8+Math.floor((jy2%33+3)/4);
+    for(let i=0;i<jm2;++i)j_day_no+=jdays[i];
+    j_day_no+=jd2;
+    let g_day_no=j_day_no+79;
+    let gy=979+400*Math.floor(g_day_no/146097);g_day_no%=146097;
+    let leap=true;
+    if(g_day_no>=36525){g_day_no--;gy+=100*Math.floor(g_day_no/36524);g_day_no%=36524;
+        if(g_day_no>=365)g_day_no++;else leap=false;}
+    gy+=4*Math.floor(g_day_no/1461);g_day_no%=1461;
+    if(g_day_no>=366){leap=false;g_day_no--;gy+=Math.floor(g_day_no/365);g_day_no%=365;}
+    const gdays=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+    let gm;for(gm=0;gm<12&&g_day_no>=gdays[gm];++gm)g_day_no-=gdays[gm];
+    return{y:gy,m:gm+1,d:g_day_no+1};
+}
+function jTodayObj(){const d=new Date();return gregorianToJalaliObj(d.getFullYear(),d.getMonth()+1,d.getDate());}
+function jIsLeap(y){return((y-474)%2820+474+38)*682%2816<682;}
+function jFirstWeekday(y,m){const g=jalaliToGregorianObj(y,m,1);const d=new Date(g.y,g.m-1,g.d);const day=d.getDay();return day===6?0:day+1;}
+
+
+// تبدیل شمسی به میلادی برای ارسال به سرور
+function jalaliToGregorian(str) {
+    if (!str) return null;
+    str = str.trim();
+    // فرمت: 1403/05/15 09:00 یا 1403-05-15 09:00
+    const m = str.match(/(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/);
+    if (!m) return null;
+    const jy=parseInt(m[1]),jm=parseInt(m[2]),jd=parseInt(m[3]);
+    const hh=m[4]||'00',mm2=m[5]||'00';
+    // الگوریتم تبدیل جلالی به گرگوری
+    let gy,gm,gd;
+    let jy2=jy-979,jm2=jm-1,jd2=jd-1;
+    let j_day_no=365*jy2+(Math.floor(jy2/33))*8+Math.floor((jy2%33+3)/4);
+    for(let i=0;i<jm2;++i) j_day_no+=([31,31,31,31,31,31,30,30,30,30,30,29][i]);
+    j_day_no+=jd2;
+    let g_day_no=j_day_no+79;
+    let gy2=979+400*Math.floor(g_day_no/146097);
+    g_day_no=g_day_no%146097;
+    let leap=true;
+    if(g_day_no>=36525){g_day_no--;gy2+=100*Math.floor(g_day_no/36524);g_day_no=g_day_no%36524;if(g_day_no>=365)g_day_no++;else leap=false;}
+    gy2+=4*Math.floor(g_day_no/1461);g_day_no=g_day_no%1461;
+    if(g_day_no>=366){leap=false;g_day_no--;gy2+=Math.floor(g_day_no/365);g_day_no=g_day_no%365;}
+    let g_days_in_month=[31,(leap?29:28),31,30,31,30,31,31,30,31,30,31];
+    let gm2;for(gm2=0;gm2<12&&g_day_no>=g_days_in_month[gm2];gm2++)g_day_no-=g_days_in_month[gm2];
+    gy=gy2;gm=gm2+1;gd=g_day_no+1;
+    return `${gy}-${pad(gm)}-${pad(gd)} ${hh}:${mm2}:00`;
+}
+
+// تبدیل میلادی به شمسی برای نمایش
+function gregorianToJalali(str) {
+    if (!str) return '';
+    const d = new Date(str.replace(/-/g,'/'));
+    if (isNaN(d)) return str;
+    let gy=d.getFullYear(),gm=d.getMonth()+1,gd=d.getDate();
+    let g_d_no,j_d_no,j_np;
+    let g_days_in_month=[31,29,31,30,31,30,31,31,30,31,30,31];
+    let j_days_in_month=[31,31,31,31,31,31,30,30,30,30,30,29];
+    let gy2=gy-1600,gm2=gm-1,gd2=gd-1;
+    g_d_no=365*gy2+(Math.floor((gy2+3)/4))-Math.floor((gy2+99)/100)+Math.floor((gy2+399)/400);
+    for(let i=0;i<gm2;i++) g_d_no+=g_days_in_month[i];
+    if(gm2>1&&((gy2%4==0&&gy2%100!=0)||(gy2%400==0))) g_d_no++;
+    g_d_no+=gd2;
+    j_d_no=g_d_no-79;
+    j_np=Math.floor(j_d_no/12053); j_d_no%=12053;
+    let jy=979+33*j_np+4*Math.floor(j_d_no/1461);
+    j_d_no%=1461;
+    if(j_d_no>=366){jy+=Math.floor((j_d_no-1)/365);j_d_no=(j_d_no-1)%365;}
+    let jm,jd_out;
+    for(let i=0;i<11&&j_d_no>=j_days_in_month[i];i++){j_d_no-=j_days_in_month[i];}
+    jm=i+1; jd_out=j_d_no+1;
+    const hh=pad(d.getHours()),mm2=pad(d.getMinutes());
+    return `${jy}/${pad(jm)}/${pad(jd_out)} ${hh}:${mm2}`;
+}
+
+function dtLocal(s){if(!s)return'';return gregorianToJalali(s);}
+
+// ===== ناوبری =====
+document.querySelectorAll('.sidebar a').forEach(a=>a.addEventListener('click',e=>{
+    e.preventDefault();const pg=a.dataset.page;
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-'+pg).classList.add('active');
+    document.querySelectorAll('.sidebar a').forEach(x=>x.classList.remove('active'));
+    a.classList.add('active');
+    if(pg==='exams')loadExams();
+    if(pg==='question-bank'){loadBank();bankLoadFieldsFilter();}
+    if(pg==='reports')populateReportExams();
+    if(pg==='classes')loadClasses();
+}));
+
+// ===== تب‌ها =====
+document.querySelectorAll('#examTabs .tab-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+        document.querySelectorAll('#examTabs .tab-btn').forEach(b=>b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+        const eid=parseInt(document.getElementById('examId').value);
+        if(!eid) return;
+        if(btn.dataset.tab==='tab-questions') loadAnswerKey(eid);
+        if(btn.dataset.tab==='tab-lessons')   loadLessons(eid);
+        if(btn.dataset.tab==='tab-subgroups') loadSubgroups(eid);
+        if(btn.dataset.tab==='tab-files')     loadFiles(eid);
+        if(btn.dataset.tab==='tab-participants') loadParticipants();
+        if(btn.dataset.tab==='tab-access')    loadAccessTab(eid);
+    });
+});
+
+// ===== آزمون شناور =====
+document.getElementById('eFloating').addEventListener('change',function(){
+    document.getElementById('floatingWindowArea').style.display=this.checked?'block':'none';
+});
+function toggleExamType(){
+    const t=document.getElementById('eType').value;
+    document.getElementById('pdfCountArea').style.display=t==='pdf'?'block':'none';
+}
+document.getElementById('eType').addEventListener('change',toggleExamType);
+
+// ===== لیست آزمون‌ها =====
+let examPage=1;
+async function loadExams(page=1){
+    examPage=page;
+    const status=document.getElementById('filterStatus').value;
+    const search=document.getElementById('searchExam').value;
+    const d=await api(`/api/exam_admin_get_list.php?page=${page}&status=${encodeURIComponent(status)}&search=${encodeURIComponent(search)}`);
+    if(!d)return;
+    const sb={draft:'#95a5a6|پیش‌نویس',published:'#3b82f6|منتشر',active:'#27ae60|فعال',ended:'#e74c3c|پایان',archived:'#7f8c8d|آرشیو'};
+    let h='<table><thead><tr><th>#</th><th>عنوان</th><th>نوع</th><th>شروع</th><th>مدت</th><th>سوالات</th><th>شرکت‌کنندگان</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>';
+    (d.exams||[]).forEach(e=>{
+        const [clr,lbl]=(sb[e.status]||'#aaa|پیش‌نویس').split('|');
+        h+=`<tr><td>${e.id}</td><td style="text-align:right;font-weight:bold;max-width:180px">${esc(e.title)}</td>
+            <td><span style="background:${e.exam_type==='pdf'?'#8e44ad':'#3b82f6'};color:#fff;padding:2px 8px;border-radius:10px;font-size:.75em">${e.exam_type==='pdf'?'PDF':'آنلاین'}</span></td>
+            <td style="font-size:.8em">${e.start_at?e.start_at.substring(0,16):'-'}</td>
+            <td>${e.duration_minutes||0} دقیقه</td>
+            <td>${e.q_count||0}</td>
+            <td>${e.participant_count||0} (${e.submitted_count||0} تحویل)</td>
+            <td><span style="background:${clr};color:#fff;padding:2px 8px;border-radius:10px;font-size:.75em">${lbl}</span></td>
+            <td style="white-space:nowrap">
+                <button class="btn btn-edit" onclick="editExam(${e.id})" style="font-size:.78em;padding:4px 9px">✏️</button>
+                <button class="btn btn-green" onclick="previewExam(${e.id})" style="font-size:.78em;padding:4px 9px">👁️</button>
+                <button class="btn btn-purple" onclick="viewReport(${e.id})" style="font-size:.78em;padding:4px 9px">📊</button>
+                <button class="btn btn-danger" onclick="deleteExam(${e.id})" style="font-size:.78em;padding:4px 9px">🗑️</button>
+            </td></tr>`;
+    });
+    h+='</tbody></table>';
+    document.getElementById('examsTable').innerHTML=h;
+    let pg='';if(d.pages>1)for(let i=1;i<=d.pages;i++)pg+=`<span class="page-btn ${i===page?'active':''}" onclick="loadExams(${i})">${i}</span>`;
+    document.getElementById('examsPagination').innerHTML=pg;
+}
+
+// ===== مودال آزمون =====
+function openExamModal(){
+    document.getElementById('examId').value='';
+    document.getElementById('examModalTitle').textContent='آزمون جدید';
+    ['eTitle','eCategory','eDesc','eLevel','eGrade'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('eYear').value=1403;
+    document.getElementById('eDuration').value=60;
+    document.getElementById('eExtra').value=0;
+    document.getElementById('eMaxAttempts').value=1;
+    document.getElementById('eQCount').value=0;
+    document.getElementById('eOptCount').value=4;
+    document.getElementById('eScoreCorrect').value=3;
+    document.getElementById('eScoreWrong').value=1;
+    document.getElementById('eStatus').value='draft';
+    document.getElementById('eType').value='online';
+    document.getElementById('eFloating').checked=false;
+    document.getElementById('floatingWindowArea').style.display='none';
+    ['eStartAt','eEndAt','eResultAt','eAnswerAt'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('answerKeyGrid').innerHTML='';
+    document.getElementById('lessonRows').innerHTML='';
+    document.getElementById('subgroupBlocks').innerHTML='';
+    document.getElementById('participantsList').innerHTML='';
+    document.getElementById('filesList').innerHTML='';
+    document.getElementById('examAccessRules').innerHTML='';
+    document.querySelector('#examTabs .tab-btn').click();
+    toggleExamType();
+    document.getElementById('examModal').classList.add('open');
+}
+function closeExamModal(){document.getElementById('examModal').classList.remove('open');}
+
+async function editExam(id){
+    openExamModal();
+    document.getElementById('examModalTitle').textContent='ویرایش آزمون';
+    const d=await api(`/api/exam_admin_get_detail.php?exam_id=${id}`);
+    if(!d||!d.exam)return;
+    const e=d.exam;
+    document.getElementById('examId').value=e.id;
+    ['eTitle','eCategory','eDesc','eLevel','eGrade'].forEach(id=>{
+        const key=id.replace('e','').toLowerCase();
+        const map={title:'title',category:'category',desc:'description',level:'level',grade:'grade'};
+        document.getElementById(id).value=e[map[id.substring(1).toLowerCase()]||key]||'';
+    });
+    document.getElementById('eTitle').value=e.title||'';
+    document.getElementById('eCategory').value=e.category||'';
+    document.getElementById('eDesc').value=e.description||'';
+    document.getElementById('eLevel').value=e.level||'';
+    document.getElementById('eGrade').value=e.grade||'';
+    document.getElementById('eYear').value=e.year||1403;
+    document.getElementById('eStatus').value=e.status||'draft';
+    document.getElementById('eType').value=e.exam_type||'online';
+    document.getElementById('eStartAt').value=dtLocal(e.start_at);
+    document.getElementById('eEndAt').value=dtLocal(e.end_at);
+    document.getElementById('eDuration').value=e.duration_minutes||60;
+    document.getElementById('eExtra').value=e.extra_time_minutes||0;
+    document.getElementById('eMaxAttempts').value=e.max_attempts||1;
+    document.getElementById('eResultAt').value=dtLocal(e.result_publish_at);
+    document.getElementById('eAnswerAt').value=dtLocal(e.answer_publish_at);
+    document.getElementById('eQCount').value=e.question_count||0;
+    document.getElementById('eOptCount').value=e.options_count||4;
+    document.getElementById('eScoreCorrect').value=e.score_per_correct||3;
+    document.getElementById('eScoreWrong').value=e.score_per_wrong||1;
+    document.getElementById('eNegative').value=e.negative_score||1;
+    document.getElementById('eShuffleQ').value=e.shuffle_questions||0;
+    document.getElementById('eShuffleO').value=e.shuffle_options||0;
+    document.getElementById('eAllowBack').value=e.allow_back||1;
+    document.getElementById('eAutoSave').value=e.auto_save||1;
+    document.getElementById('eShowTimer').value=e.show_timer||1;
+    document.getElementById('eFloating').checked=e.is_floating==1;
+    document.getElementById('floatingWindowArea').style.display=e.is_floating==1?'block':'none';
+    document.getElementById('eFloatingWindow').value=e.floating_window||180;
+    toggleExamType();
+}
+
+async function saveExamInfo(){
+    const id=parseInt(document.getElementById('examId').value)||0;
+    const payload={id,
+        title:document.getElementById('eTitle').value,
+        description:document.getElementById('eDesc').value,
+        category:document.getElementById('eCategory').value,
+        level:document.getElementById('eLevel').value,
+        grade:document.getElementById('eGrade').value,
+        year:document.getElementById('eYear').value,
+        status:document.getElementById('eStatus').value,
+        exam_type:document.getElementById('eType').value,
+        start_at:jalaliToGregorian(document.getElementById('eStartAt').value),
+        end_at:jalaliToGregorian(document.getElementById('eEndAt').value),
+        duration_minutes:document.getElementById('eDuration').value,
+        extra_time_minutes:document.getElementById('eExtra').value,
+        max_attempts:document.getElementById('eMaxAttempts').value,
+        result_publish_at:jalaliToGregorian(document.getElementById('eResultAt').value),
+        answer_publish_at:jalaliToGregorian(document.getElementById('eAnswerAt').value),
+        question_count:document.getElementById('eQCount').value,
+        options_count:document.getElementById('eOptCount').value,
+        score_per_correct:document.getElementById('eScoreCorrect').value,
+        score_per_wrong:document.getElementById('eScoreWrong').value,
+        negative_score:document.getElementById('eNegative').value,
+        shuffle_questions:document.getElementById('eShuffleQ').value,
+        shuffle_options:document.getElementById('eShuffleO').value,
+        allow_back:document.getElementById('eAllowBack').value,
+        auto_save:document.getElementById('eAutoSave').value,
+        show_timer:document.getElementById('eShowTimer').value,
+        is_floating:document.getElementById('eFloating').checked?1:0,
+        floating_window:document.getElementById('eFloatingWindow').value
+    };
+    const r=await api('/api/exam_admin_save.php',{method:'POST',body:JSON.stringify(payload)});
+    if(r&&r.success){showToast(r.message);if(!id)document.getElementById('examId').value=r.id;loadExams(examPage);}
+    else if(r)showToast(r.error,true);
+}
+
+async function deleteExam(id){if(!confirm('آرشیو این آزمون؟'))return;const r=await api('/api/exam_admin_save.php',{method:'POST',body:JSON.stringify({id,status:'archived'})});if(r&&r.success){showToast('آرشیو شد');loadExams(examPage);}}
+
+// ===== کلید پاسخ با دکمه‌های رنگی =====
+const OPT_COLORS=['','#e74c3c','#37DEC0','#3b82f6','#f39c12','#8e44ad'];
+let akData={};// {question_number: selected_option}
+
+async function loadAnswerKey(exam_id){
+    const d=await api(`/api/exam_admin_get_detail.php?exam_id=${exam_id}`);
+    if(!d)return;
+    akData={};
+    const optCount=parseInt(document.getElementById('eOptCount').value)||4;
+    const questions=d.questions||[];
+    const qCount=questions.length||(d.exam?parseInt(d.exam.question_count):0);
+
+    let items=[];
+    if(questions.length){
+        questions.forEach(q=>{akData[q.question_number]=q.correct_answer||0;items.push({num:q.question_number,ans:q.correct_answer||0});});
+    } else if(qCount>0) {
+        for(let i=1;i<=qCount;i++){akData[i]=0;items.push({num:i,ans:0});}
+    }
+    renderAKGrid(items,optCount);
+}
+
+function renderAKGrid(items,optCount){
+    const grid=document.getElementById('answerKeyGrid');
+    grid.innerHTML='';
+    items.forEach(({num,ans})=>{
+        const row=document.createElement('div');row.className='ak-row';
+        let optsHtml='<div class="ak-opts">';
+        for(let i=1;i<=optCount;i++){
+            const sel=ans==i?` style="background:${OPT_COLORS[i]};color:white;border-color:${OPT_COLORS[i]}"`:''
+            optsHtml+=`<button class="ak-opt ${ans==i?'selected':''}" data-q="${num}" data-o="${i}" onclick="selectAK(${num},${i},this)"${sel}>${i}</button>`;
+        }
+        optsHtml+='</div>';
+        row.innerHTML=`<div class="ak-num">${num}</div>${optsHtml}`;
+        grid.appendChild(row);
+    });
+}
+
+function selectAK(qnum,opt,btn){
+    akData[qnum]=opt;
+    // ریست همه دکمه‌های این سوال
+    document.querySelectorAll(`.ak-opt[data-q="${qnum}"]`).forEach(b=>{
+        b.classList.remove('selected');
+        b.style.background=''; b.style.color=''; b.style.borderColor='';
+    });
+    btn.classList.add('selected');
+    btn.style.background=OPT_COLORS[opt]||'#37DEC0';
+    btn.style.color='white';
+    btn.style.borderColor=OPT_COLORS[opt]||'#37DEC0';
+    // آپدیت fast input
+    const fi=document.getElementById('fastKeyInput');
+    const keys=Object.keys(akData).sort((a,b)=>a-b);
+    fi.value=keys.map(k=>akData[k]||'?').join('');
+}
+
+function applyFastKey(val){
+    const digits=val.replace(/[^0-9]/g,'');
+    const keys=Object.keys(akData).sort((a,b)=>a-b);
+    digits.split('').forEach((d,i)=>{
+        if(i<keys.length){
+            const qnum=parseInt(keys[i]);
+            const opt=parseInt(d);
+            if(opt>=1&&opt<=5){
+                akData[qnum]=opt;
+                document.querySelectorAll(`.ak-opt[data-q="${qnum}"]`).forEach(b=>{
+                    b.classList.remove('selected');b.style.background='';b.style.color='';b.style.borderColor='';
+                });
+                const btn=document.querySelector(`.ak-opt[data-q="${qnum}"][data-o="${opt}"]`);
+                if(btn){btn.classList.add('selected');btn.style.background=OPT_COLORS[opt];btn.style.color='white';btn.style.borderColor=OPT_COLORS[opt];}
+            }
+        }
+    });
+}
+
+function clearFastKey(){
+    Object.keys(akData).forEach(k=>akData[k]=0);
+    document.querySelectorAll('.ak-opt').forEach(b=>{b.classList.remove('selected');b.style.background='';b.style.color='';b.style.borderColor='';});
+}
+
+async function saveAnswerKey(){
+    const exam_id=parseInt(document.getElementById('examId').value);
+    if(!exam_id){showToast('ابتدا آزمون را ذخیره کنید',true);return;}
+    const answers=Object.entries(akData).map(([qnum,ans])=>({question_number:parseInt(qnum),correct_answer:ans||null,score:parseFloat(document.getElementById('eScoreCorrect').value)||3,negative_score:parseFloat(document.getElementById('eScoreWrong').value)||1}));
+    const r=await api('/api/exam_admin_save_answer_key.php',{method:'POST',body:JSON.stringify({exam_id,answers})});
+    if(r&&r.success)showToast(r.message);else if(r)showToast(r.error,true);
+}
+
+// ===== دروس =====
+let lessonsCached=[];
+async function loadLessons(exam_id){
+    const d=await api(`/api/exam_admin_get_detail.php?exam_id=${exam_id}`);
+    if(!d)return;
+    lessonsCached=d.lessons||[];
+    document.getElementById('lessonRows').innerHTML='';
+    (d.lessons||[]).forEach(l=>addLessonRow(l));
+}
+function addLessonRow(l=null){
+    const div=document.createElement('div');div.className='';
+    div.style.cssText='display:flex;gap:8px;align-items:center;padding:8px;background:#f8faff;border-radius:8px;margin-bottom:6px';
+    div.innerHTML=`<input type="hidden" value="${l?.id||''}">
+        <input type="text" placeholder="نام درس *" value="${esc(l?.lesson_name||'')}" style="flex:2;padding:7px 10px;border:1px solid #dde;border-radius:7px">
+        <span style="white-space:nowrap;font-size:.85em">از سوال</span>
+        <input type="number" value="${l?.from_question||''}" style="width:75px;padding:7px;border:1px solid #dde;border-radius:7px" min="1">
+        <span style="white-space:nowrap;font-size:.85em">تا سوال</span>
+        <input type="number" value="${l?.to_question||''}" style="width:75px;padding:7px;border:1px solid #dde;border-radius:7px" min="1">
+        <button onclick="this.parentElement.remove()" style="background:#e74c3c;color:white;border:none;border-radius:7px;padding:6px 10px;cursor:pointer">✕</button>`;
+    document.getElementById('lessonRows').appendChild(div);
+}
+async function saveLessons(){
+    const exam_id=parseInt(document.getElementById('examId').value);
+    if(!exam_id){showToast('ابتدا آزمون را ذخیره کنید',true);return;}
+    const rows=[...document.querySelectorAll('#lessonRows > div')];
+    const lessons=rows.map((r,i)=>{const ins=r.querySelectorAll('input');return{id:ins[0].value||null,lesson_name:ins[1].value,from_question:ins[2].value,to_question:ins[3].value,sort_order:i};}).filter(l=>l.lesson_name&&l.from_question);
+    const r=await api('/api/exam_admin_save_lessons.php',{method:'POST',body:JSON.stringify({exam_id,lessons})});
+    if(r&&r.success){showToast(r.message);loadLessons(exam_id);}else if(r)showToast(r.error,true);
+}
+
+// ===== زیرگروه‌ها =====
+async function loadSubgroups(exam_id){
+    const d=await api(`/api/exam_admin_get_detail.php?exam_id=${exam_id}`);
+    if(!d)return;
+    lessonsCached=d.lessons||[];
+    document.getElementById('subgroupBlocks').innerHTML='';
+    (d.subgroups||[]).forEach(sg=>{
+        const coefs={};
+        (sg.coefs||'').split(',').forEach(c=>{const[lid,v]=c.split(':');if(lid)coefs[lid]=parseFloat(v)||1;});
+        addSubgroupBlock({...sg,coefficients:coefs});
+    });
+}
+function addSubgroupBlock(sg=null){
+    const div=document.createElement('div');
+    div.style.cssText='background:#f8faff;border-radius:12px;padding:14px;margin-bottom:12px;border:1px solid #e0e7f7';
+    let coefRows=lessonsCached.map(l=>`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:.88em">
+        <label>${esc(l.lesson_name)}</label>
+        <input type="number" data-lesson="${l.id}" value="${sg?.coefficients?.[l.id]||1}" step="0.5" min="0" style="width:65px;padding:5px;border:1px solid #dde;border-radius:6px">
+    </div>`).join('');
+    div.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <input type="text" placeholder="نام زیرگروه" value="${esc(sg?.name||'')}" style="font-size:.95em;border:1px solid #dde;border-radius:7px;padding:6px 10px;width:200px">
+        <button onclick="this.closest('div').parentElement.remove()" class="btn btn-danger" style="font-size:.8em;padding:4px 10px">✕</button>
+    </div>${coefRows}`;
+    document.getElementById('subgroupBlocks').appendChild(div);
+}
+async function saveSubgroups(){
+    const exam_id=parseInt(document.getElementById('examId').value);
+    if(!exam_id){showToast('ابتدا آزمون را ذخیره کنید',true);return;}
+    const blocks=[...document.querySelectorAll('#subgroupBlocks > div')];
+    const subgroups=blocks.map((b,i)=>{
+        const name=b.querySelector('input[type=text]').value;
+        const coefs=[...b.querySelectorAll('[data-lesson]')].map(inp=>({lesson_id:inp.dataset.lesson,coefficient:parseFloat(inp.value)||1}));
+        return{name,sort_order:i,coefficients:coefs};
+    }).filter(s=>s.name);
+    const r=await api('/api/exam_admin_save_subgroups.php',{method:'POST',body:JSON.stringify({exam_id,subgroups})});
+    if(r&&r.success)showToast(r.message);else if(r)showToast(r.error,true);
+}
+
+// ===== دسترسی =====
+let accessRules=[];
+async function loadAccessTab(exam_id){
+    accessRules=[];
+    const rows=await api(`/api/exam_classes_api.php?action=get_exam_access&exam_id=${exam_id}`);
+    if(rows)accessRules=[...rows];
+    renderAccessRules();
+    loadAccessOptions();
+}
+function renderAccessRules(){
+    const el=document.getElementById('examAccessRules');
+    if(!accessRules.length){el.innerHTML='<p style="color:#aaa;font-size:.88em">هنوز قانون دسترسی تعریف نشده</p>';return;}
+    const typeLabel={class:'👥 کلاس',product:'📦 محصول',user:'👤 کاربر'};
+    el.innerHTML=accessRules.map((r,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#f8faff;border-radius:8px;margin-bottom:5px;font-size:.88em">
+        <span>${typeLabel[r.type]||r.type} — شناسه ${r.ref_id}</span>
+        <button onclick="removeAccessRule(${i})" style="background:#e74c3c;color:white;border:none;border-radius:6px;padding:3px 9px;cursor:pointer">✕</button>
+    </div>`).join('');
+}
+async function loadAccessOptions(){
+    const type=document.getElementById('accessType').value;
+    const sel=document.getElementById('accessRefId');
+    sel.innerHTML='<option value="">در حال بارگذاری...</option>';
+    if(type==='class'){
+        const d=await api('/api/exam_classes_api.php?action=list');
+        sel.innerHTML='<option value="">انتخاب کلاس</option>'+(d||[]).map(c=>`<option value="${c.id}">${esc(c.name)} (${c.member_count} عضو)</option>`).join('');
+    } else if(type==='product'){
+        const d=await api('/api/admin_get_products.php');
+        sel.innerHTML='<option value="">انتخاب محصول</option>'+(d||[]).map(p=>`<option value="${p.id}">${esc(p.title)}</option>`).join('');
+    } else {
+        sel.innerHTML='<input type="number" placeholder="شناسه کاربر..." style="padding:7px;border:1px solid #dde;border-radius:7px;width:100%">';
+    }
+}
+function addAccessRule(){
+    const type=document.getElementById('accessType').value;
+    const sel=document.getElementById('accessRefId');
+    const ref_id=type==='user'?parseInt(sel.querySelector('input')?.value||0):parseInt(sel.value||0);
+    if(!ref_id){showToast('لطفاً یک مورد انتخاب کنید',true);return;}
+    if(accessRules.find(r=>r.type===type&&r.ref_id===ref_id)){showToast('این قانون قبلاً اضافه شده',true);return;}
+    accessRules.push({type,ref_id});
+    renderAccessRules();
+}
+function removeAccessRule(i){accessRules.splice(i,1);renderAccessRules();}
+async function saveAccessRules(){
+    const exam_id=parseInt(document.getElementById('examId').value);
+    if(!exam_id){showToast('ابتدا آزمون را ذخیره کنید',true);return;}
+    const r=await api('/api/exam_classes_api.php?action=set_exam_access',{method:'POST',body:JSON.stringify({exam_id,rules:accessRules})});
+    if(r&&r.success){showToast(r.message);loadParticipants();}else if(r)showToast(r.error,true);
+}
+
+// ===== فایل‌ها =====
+async function loadFiles(exam_id){
+    const d=await api(`/api/exam_admin_get_detail.php?exam_id=${exam_id}`);
+    if(!d)return;
+    const wl={always:'همیشه',after_exam:'بعد از آزمون',after_results:'بعد از نتایج',participants_only:'فقط شرکت‌کنندگان',disabled:'غیرفعال'};
+    const tl={questions_pdf:'📄 PDF سوالات',answers_pdf:'📋 PDF پاسخنامه',attachment:'📎 ضمیمه'};
+    document.getElementById('filesList').innerHTML=(d.files||[]).map(f=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#f8faff;border-radius:8px;margin-bottom:5px;font-size:.85em">
+        <div>${tl[f.file_type]||''} — ${esc(f.title||f.file_path)}</div>
+        <div style="display:flex;gap:6px;align-items:center">
+            <span style="background:#e8f0fe;padding:2px 7px;border-radius:8px;font-size:.78em">${wl[f.download_when]||''}</span>
+            <a href="/${esc(f.file_path)}" target="_blank" class="btn" style="font-size:.75em;padding:3px 9px">⬇️</a>
+        </div>
+    </div>`).join('')||'<p style="color:#aaa;font-size:.85em">فایلی آپلود نشده</p>';
+}
+async function uploadFile(input){
+    const exam_id=parseInt(document.getElementById('examId').value);
+    if(!exam_id){showToast('ابتدا آزمون را ذخیره کنید',true);return;}
+    const file=input.files[0];if(!file)return;
+    const fd=new FormData();fd.append('file',file);fd.append('exam_id',exam_id);
+    fd.append('title',document.getElementById('fileTitle').value||file.name);
+    fd.append('file_type',document.getElementById('fileType').value);
+    fd.append('download_when',document.getElementById('fileDownloadWhen').value);
+    const prog=document.getElementById('uploadProgress');const fill=document.getElementById('uploadFill');
+    prog.style.display='block';fill.style.width='0%';
+    const xhr=new XMLHttpRequest();
+    xhr.upload.onprogress=e=>{if(e.lengthComputable)fill.style.width=(e.loaded/e.total*100)+'%';};
+    xhr.onload=()=>{prog.style.display='none';const r=JSON.parse(xhr.responseText);if(r.success){showToast('فایل آپلود شد');loadFiles(exam_id);}else showToast(r.error||'خطا',true);};
+    xhr.open('POST','/api/exam_admin_upload.php');xhr.send(fd);input.value='';
+}
+
+// ===== شرکت‌کنندگان =====
+async function loadParticipants(){
+    const exam_id=parseInt(document.getElementById('examId').value);if(!exam_id)return;
+    const d=await api('/api/exam_admin_participants.php',{method:'POST',body:JSON.stringify({action:'list',exam_id})});
+    if(!d)return;
+    const total=d.length||0;
+    const submitted=(d.filter(p=>p.session_status==='submitted')||[]).length;
+    const inProgress=(d.filter(p=>p.session_status==='in_progress')||[]).length;
+    const badge=document.getElementById('participantCountBadge');
+    if(badge) badge.textContent=`${total} دعوت‌شده | ${submitted} تحویل‌داده | ${inProgress} در حال آزمون`;
+    const sl={in_progress:'🟡 در آزمون',submitted:'✅ تحویل',null:'⏳ شرکت نکرده'};
+    let h='<table><thead><tr><th>نام</th><th>شماره</th><th>وضعیت</th><th>شروع</th><th>تحویل</th><th>نمره</th><th>عملیات</th></tr></thead><tbody>';
+    (d||[]).forEach(p=>h+=`<tr><td>${esc(p.full_name||'-')}</td><td>${esc(p.phone)}</td>
+        <td>${sl[p.session_status]||'⏳ شرکت نکرده'}</td>
+        <td style="font-size:.8em">${p.started_at||'-'}</td>
+        <td style="font-size:.8em">${p.submitted_at||'-'}</td>
+        <td>${p.final_score!==null?p.final_score+' ('+p.percentage+'%)':'—'}</td>
+        <td style="white-space:nowrap">
+            <button class="btn btn-secondary" style="font-size:.73em;padding:3px 7px" onclick="extendTime(${p.user_id})">⏱️</button>
+            <button class="btn btn-danger" style="font-size:.73em;padding:3px 7px" onclick="resetUser(${p.user_id})">🔄</button>
+            <button class="btn btn-dark" style="font-size:.73em;padding:3px 7px" onclick="removeParticipant(${p.user_id})">✕</button>
+        </td></tr>`);
+    h+='</tbody></table>';
+    document.getElementById('participantsList').innerHTML=h||'<p style="color:#aaa">شرکت‌کننده‌ای وجود ندارد</p>';
+}
+window.extendTime=async(uid)=>{const exam_id=parseInt(document.getElementById('examId').value);const t=parseInt(prompt('دقیقه وقت اضافه:'));if(!t)return;const r=await api('/api/exam_admin_participants.php',{method:'POST',body:JSON.stringify({action:'extend_time',exam_id,user_id:uid,extra_time:t})});if(r)showToast(r.message);};
+window.resetUser=async(uid)=>{if(!confirm('ریست آزمون این کاربر؟'))return;const exam_id=parseInt(document.getElementById('examId').value);const r=await api('/api/exam_admin_participants.php',{method:'POST',body:JSON.stringify({action:'reset',exam_id,user_id:uid})});if(r){showToast(r.message);loadParticipants();}};
+window.removeParticipant=async(uid)=>{if(!confirm('حذف از آزمون؟'))return;const exam_id=parseInt(document.getElementById('examId').value);const r=await api('/api/exam_admin_participants.php',{method:'POST',body:JSON.stringify({action:'remove',exam_id,user_id:uid})});if(r){showToast(r.message);loadParticipants();}};
+async function calculateResults(){const exam_id=parseInt(document.getElementById('examId').value);if(!exam_id)return;if(!confirm('محاسبه نتایج؟'))return;showToast('در حال محاسبه...');const r=await api('/api/exam_admin_calculate_results.php',{method:'POST',body:JSON.stringify({exam_id})});if(r)showToast(r.message);}
+
+// ===== بانک سوال =====
+let bankPage=1, bankFormState={};
+
+async function bankLoadFieldsFilter(){
+    const f=await api('/api/flashcard_admin_get_fields.php');
+    const sel=document.getElementById('bankFieldF');
+    sel.innerHTML='<option value="">همه رشته‌ها</option>'+(f||[]).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+}
+async function bankLoadSubjects(){
+    const fid=document.getElementById('bankFieldF').value;
+    const sel=document.getElementById('bankSubjectF');
+    sel.innerHTML='<option value="">همه درس‌ها</option>';
+    document.getElementById('bankChapterF').innerHTML='<option value="">همه فصل‌ها</option>';
+    document.getElementById('bankTopicF').innerHTML='<option value="">همه مباحث</option>';
+    if(!fid)return;
+    const s=await api(`/api/flashcard_admin_get_subjects.php?field_id=${fid}`);
+    (s||[]).forEach(x=>sel.innerHTML+=`<option value="${x.id}">${esc(x.name)}</option>`);
+    loadBank(1);
+}
+async function bankLoadChapters(){
+    const sid=document.getElementById('bankSubjectF').value;
+    const sel=document.getElementById('bankChapterF');
+    sel.innerHTML='<option value="">همه فصل‌ها</option>';
+    document.getElementById('bankTopicF').innerHTML='<option value="">همه مباحث</option>';
+    if(!sid)return;
+    const c=await api(`/api/flashcard_admin_get_chapters.php?subject_id=${sid}`);
+    (c||[]).forEach(x=>sel.innerHTML+=`<option value="${x.id}">${esc(x.name)}</option>`);
+    loadBank(1);
+}
+async function bankLoadTopics(){
+    const cid=document.getElementById('bankChapterF').value;
+    const sel=document.getElementById('bankTopicF');
+    sel.innerHTML='<option value="">همه مباحث</option>';
+    if(!cid)return;
+    const t=await api(`/api/flashcard_admin_get_topics.php?chapter_id=${cid}`);
+    (t||[]).forEach(x=>sel.innerHTML+=`<option value="${x.id}">${esc(x.name)}</option>`);
+    loadBank(1);
+}
+
+
+
+// ===== فرم سوال جدید با cascade =====
+let bkFormState={};
+async function openBankModal(id=null){
+    document.getElementById('bankQId').value=id||'';
+    document.getElementById('bankModalTitle').textContent=id?'ویرایش سوال':'سوال جدید';
+    document.getElementById('bankSaveMsg').textContent='';
+    if(!id){
+        ['bankQ','bankExpl'].forEach(x=>document.getElementById(x).value='');
+        ['bankO1','bankO2','bankO3','bankO4','bankQImg','bankSrc'].forEach(x=>document.getElementById(x).value='');
+        document.getElementById('bankYr').value='';
+        document.getElementById('bankCA').value='1';
+        document.getElementById('bankDiff2').value='medium';
+        // بازگرداندن دسته‌بندی قبلی
+        await bkInitCascade();
+        if(bkFormState.field_id){
+            document.getElementById('bkField').value=bkFormState.field_id;
+            bkField.dispatchEvent(new Event('change'));
+            setTimeout(async()=>{
+                if(bkFormState.subject_id){document.getElementById('bkSubject').value=bkFormState.subject_id;document.getElementById('bkSubject').dispatchEvent(new Event('change'));}
+                setTimeout(async()=>{
+                    if(bkFormState.chapter_id){document.getElementById('bkChapter').value=bkFormState.chapter_id;document.getElementById('bkChapter').dispatchEvent(new Event('change'));}
+                    setTimeout(()=>{if(bkFormState.topic_id)document.getElementById('bkTopic').value=bkFormState.topic_id;},600);
+                },600);
+            },600);
+        }
+    } else {
+        const q=await api(`/api/question_bank_api.php?action=get&id=${id}`);
+        if(q&&!q.error){
+            await bkInitCascade();
+            document.getElementById('bankQ').value=q.question_text||'';
+            document.getElementById('bankQImg').value=q.question_image||'';
+            document.getElementById('bankO1').value=q.option_1||'';
+            document.getElementById('bankO2').value=q.option_2||'';
+            document.getElementById('bankO3').value=q.option_3||'';
+            document.getElementById('bankO4').value=q.option_4||'';
+            document.getElementById('bankCA').value=q.correct_answer||1;
+            document.getElementById('bankDiff2').value=q.difficulty||'medium';
+            document.getElementById('bankSrc').value=q.source_exam||'';
+            document.getElementById('bankYr').value=q.source_year||'';
+            document.getElementById('bankExpl').value=q.explanation||'';
+        }
+    }
+    document.getElementById('bankModal').classList.add('open');
+}
+function closeBankModal(){document.getElementById('bankModal').classList.remove('open');}
+window.editBankQ=openBankModal;
+
+async function bkInitCascade(){
+    const f=await api('/api/flashcard_admin_get_fields.php');
+    document.getElementById('bkField').innerHTML='<option value="">انتخاب رشته...</option>'+(f||[]).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+    document.getElementById('bkSubject').innerHTML='<option value="">ابتدا رشته انتخاب کنید</option>';
+    document.getElementById('bkChapter').innerHTML='<option value="">ابتدا درس انتخاب کنید</option>';
+    document.getElementById('bkTopic').innerHTML='<option value="">ابتدا فصل انتخاب کنید</option>';
+}
+
+const bkField=document.getElementById('bkField');
+const bkSubject=document.getElementById('bkSubject');
+const bkChapter=document.getElementById('bkChapter');
+bkField.addEventListener('change',async function(){
+    bkSubject.innerHTML='<option>در حال بارگذاری...</option>';
+    bkChapter.innerHTML='<option value="">ابتدا درس انتخاب کنید</option>';
+    document.getElementById('bkTopic').innerHTML='<option value="">ابتدا فصل انتخاب کنید</option>';
+    if(!this.value)return;
+    const s=await api(`/api/flashcard_admin_get_subjects.php?field_id=${this.value}`);
+    bkSubject.innerHTML='<option value="">انتخاب درس</option>'+(s||[]).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+});
+bkSubject.addEventListener('change',async function(){
+    bkChapter.innerHTML='<option>در حال بارگذاری...</option>';
+    document.getElementById('bkTopic').innerHTML='<option value="">ابتدا فصل انتخاب کنید</option>';
+    if(!this.value)return;
+    const c=await api(`/api/flashcard_admin_get_chapters.php?subject_id=${this.value}`);
+    bkChapter.innerHTML='<option value="">انتخاب فصل</option>'+(c||[]).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+});
+bkChapter.addEventListener('change',async function(){
+    document.getElementById('bkTopic').innerHTML='<option>در حال بارگذاری...</option>';
+    if(!this.value)return;
+    const t=await api(`/api/flashcard_admin_get_topics.php?chapter_id=${this.value}`);
+    document.getElementById('bkTopic').innerHTML='<option value="">انتخاب مبحث</option>'+(t||[]).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+});
+
+async function saveBankQuestion(){
+    const id=parseInt(document.getElementById('bankQId').value)||0;
+    const payload={id,
+        question_text:document.getElementById('bankQ').value,
+        question_image:document.getElementById('bankQImg').value,
+        option_1:document.getElementById('bankO1').value,
+        option_2:document.getElementById('bankO2').value,
+        option_3:document.getElementById('bankO3').value,
+        option_4:document.getElementById('bankO4').value,
+        correct_answer:parseInt(document.getElementById('bankCA').value),
+        difficulty:document.getElementById('bankDiff2').value,
+        field_id:document.getElementById('bkField').value||null,
+        subject_id:document.getElementById('bkSubject').value||null,
+        chapter_id:document.getElementById('bkChapter').value||null,
+        topic_id:document.getElementById('bkTopic').value||null,
+        source_exam:document.getElementById('bankSrc').value,
+        source_year:document.getElementById('bankYr').value||null,
+        explanation:document.getElementById('bankExpl').value
+    };
+    if(!payload.question_text){showToast('متن سوال الزامی است',true);return;}
+    if(!payload.correct_answer){showToast('پاسخ صحیح الزامی است',true);return;}
+    const r=await api('/api/question_bank_api.php?action=save',{method:'POST',body:JSON.stringify(payload)});
+    if(r&&r.success){
+        showToast(r.message);
+        // ذخیره حالت دسته‌بندی
+        bkFormState={field_id:payload.field_id,subject_id:payload.subject_id,chapter_id:payload.chapter_id,topic_id:payload.topic_id};
+        if(!id){
+            // پاک کردن سوال/گزینه‌ها برای سوال بعدی
+            ['bankQ','bankExpl'].forEach(x=>document.getElementById(x).value='');
+            ['bankO1','bankO2','bankO3','bankO4','bankQImg'].forEach(x=>document.getElementById(x).value='');
+            document.getElementById('bankCA').value='1';
+            document.getElementById('bankSaveMsg').textContent=`✅ سوال ${r.id} ذخیره شد — آماده برای سوال بعدی`;
+            document.getElementById('bankQ').focus();
+        } else closeBankModal();
+        loadBank(bankPage);
+    } else if(r) showToast(r.error,true);
+}
+
+async function deleteBankQ(id){if(!confirm('حذف سوال؟'))return;const r=await api('/api/question_bank_api.php?action=delete',{method:'POST',body:JSON.stringify({id})});if(r&&r.success){showToast(r.message);loadBank(bankPage);}}
+
+// ورود گروهی
+async function openBankImport(){
+    const f=await api('/api/flashcard_admin_get_fields.php');
+    document.getElementById('impField').innerHTML='<option value="">انتخاب...</option>'+(f||[]).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+    document.getElementById('bankImportModal').classList.add('open');
+}
+document.getElementById('impField').addEventListener('change',async function(){
+    const s=await api(`/api/flashcard_admin_get_subjects.php?field_id=${this.value}`);
+    document.getElementById('impSubject').innerHTML='<option value="">انتخاب...</option>'+(s||[]).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+});
+async function impLoadSubjects(){document.getElementById('impField').dispatchEvent(new Event('change'));}
+document.getElementById('impSubject').addEventListener('change',async function(){
+    const c=await api(`/api/flashcard_admin_get_chapters.php?subject_id=${this.value}`);
+    document.getElementById('impChapter').innerHTML='<option value="">انتخاب...</option>'+(c||[]).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+});
+async function impLoadChapters(){document.getElementById('impSubject').dispatchEvent(new Event('change'));}
+document.getElementById('impChapter').addEventListener('change',async function(){
+    const t=await api(`/api/flashcard_admin_get_topics.php?chapter_id=${this.value}`);
+    document.getElementById('impTopic').innerHTML='<option value="">انتخاب...</option>'+(t||[]).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+});
+async function impLoadTopics(){document.getElementById('impChapter').dispatchEvent(new Event('change'));}
+
+async function submitBankImport(){
+    let questions;
+    try{questions=JSON.parse(document.getElementById('impJson').value);}
+    catch(e){showToast('فرمت JSON نامعتبر است',true);return;}
+    if(!Array.isArray(questions)||!questions.length){showToast('آرایه سوالات خالی است',true);return;}
+    const payload={action:'import_bulk',questions,
+        field_id:document.getElementById('impField').value||null,
+        subject_id:document.getElementById('impSubject').value||null,
+        chapter_id:document.getElementById('impChapter').value||null,
+        topic_id:document.getElementById('impTopic').value||null
+    };
+    const r=await api('/api/question_bank_api.php?action=import_bulk',{method:'POST',body:JSON.stringify(payload)});
+    if(r&&r.success){showToast(r.message);document.getElementById('bankImportModal').classList.remove('open');loadBank(1);}
+    else if(r)showToast(r.error,true);
+}
+
+// ===== کلاس‌ها =====
+async function loadClasses(){
+    const d=await api('/api/exam_classes_api.php?action=list');
+    if(!d)return;
+    document.getElementById('classesList').innerHTML=d.length?d.map(c=>`<div class="class-card">
+        <div><strong>${esc(c.name)}</strong><br><span style="color:#888;font-size:.83em">${c.member_count||0} عضو — ${esc(c.description||'')}</span></div>
+        <div style="display:flex;gap:6px">
+            <button class="btn btn-edit" onclick="editClass(${c.id})" style="font-size:.8em;padding:5px 10px">✏️ ویرایش</button>
+            <button class="btn btn-secondary" onclick="viewClassMembers(${c.id})" style="font-size:.8em;padding:5px 10px">👥 اعضا</button>
+            <button class="btn btn-danger" onclick="deleteClass(${c.id})" style="font-size:.8em;padding:5px 10px">🗑️</button>
+        </div>
+    </div>`).join(''):'<p style="color:#aaa">کلاسی تعریف نشده</p>';
+}
+function openClassModal(){
+    document.getElementById('classId').value='';
+    document.getElementById('classModalTitle').textContent='کلاس جدید';
+    document.getElementById('className').value='';
+    document.getElementById('classDesc').value='';
+    document.getElementById('classMembers').style.display='none';
+    document.getElementById('classModal').classList.add('open');
+}
+function closeClassModal(){document.getElementById('classModal').classList.remove('open');}
+async function editClass(id){
+    const d=await api(`/api/exam_classes_api.php?action=get&id=${id}`);
+    if(!d||!d.class)return;
+    document.getElementById('classId').value=id;
+    document.getElementById('classModalTitle').textContent='ویرایش کلاس';
+    document.getElementById('className').value=d.class.name||'';
+    document.getElementById('classDesc').value=d.class.description||'';
+    document.getElementById('classMembers').style.display='block';
+    document.getElementById('classMembersList').innerHTML=(d.members||[]).map(m=>`<div style="display:flex;justify-content:space-between;padding:6px;background:#f8faff;border-radius:7px;margin-bottom:4px;font-size:.85em">
+        <span>${esc(m.full_name||'-')} — ${esc(m.phone)}</span>
+        <button onclick="removeMember(${id},${m.user_id})" style="background:#e74c3c;color:white;border:none;border-radius:5px;padding:2px 8px;cursor:pointer">✕</button>
+    </div>`).join('')||'<p style="color:#aaa;font-size:.85em">عضوی وجود ندارد</p>';
+    document.getElementById('classModal').classList.add('open');
+}
+async function viewClassMembers(id){editClass(id);}
+async function saveClass(){
+    const id=parseInt(document.getElementById('classId').value)||0;
+    const r=await api('/api/exam_classes_api.php?action=save',{method:'POST',body:JSON.stringify({id,name:document.getElementById('className').value,description:document.getElementById('classDesc').value})});
+    if(r&&r.success){showToast(r.message);if(!id)document.getElementById('classId').value=r.id;loadClasses();}
+    else if(r)showToast(r.error,true);
+}
+async function deleteClass(id){if(!confirm('حذف کلاس؟'))return;const r=await api('/api/exam_classes_api.php?action=delete',{method:'POST',body:JSON.stringify({id})});if(r&&r.success){showToast(r.message);loadClasses();}}
+async function addMemberByProduct(){
+    const pid=prompt('شناسه محصول:');if(!pid)return;
+    const class_id=parseInt(document.getElementById('classId').value);
+    const r=await api('/api/exam_classes_api.php?action=add_members',{method:'POST',body:JSON.stringify({class_id,product_id:parseInt(pid)})});
+    if(r)showToast(r.message);editClass(class_id);
+}
+async function addMemberDirect(){
+    const uids=prompt('شناسه کاربران (با کاما جدا کنید):');if(!uids)return;
+    const class_id=parseInt(document.getElementById('classId').value);
+    const ids=uids.split(',').map(s=>parseInt(s.trim())).filter(Boolean);
+    const r=await api('/api/exam_classes_api.php?action=add_members',{method:'POST',body:JSON.stringify({class_id,user_ids:ids})});
+    if(r)showToast(r.message);editClass(class_id);
+}
+window.removeMember=async(class_id,user_id)=>{const r=await api('/api/exam_classes_api.php?action=remove_member',{method:'POST',body:JSON.stringify({class_id,user_id})});if(r){showToast(r.message);editClass(class_id);}};
+
+// ===== جستجوی کاربر برای کلاس =====
+let userSearchTimer=null;
+window.searchUsersForClass=async(q)=>{
+    clearTimeout(userSearchTimer);
+    const res=document.getElementById('classUserResults');
+    if(!q||q.length<2){res.style.display='none';return;}
+    userSearchTimer=setTimeout(async()=>{
+        const d=await api(`/api/admin_get_users.php?page=1&search=${encodeURIComponent(q)}&per=10`);
+        if(!d||!d.users){res.style.display='none';return;}
+        const class_id=parseInt(document.getElementById('classId').value)||0;
+        res.innerHTML=d.users.map(u=>`<div onclick="addSingleMember(${class_id},${u.id},'${esc(u.full_name||u.phone)}')" style="padding:9px 14px;cursor:pointer;border-bottom:1px solid #f0f0f0;font-size:.88em;display:flex;justify-content:space-between;align-items:center">
+            <span>${esc(u.full_name||'-')} — ${esc(u.phone)}</span>
+            <span style="color:#37DEC0;font-size:.8em">+ افزودن</span>
+        </div>`).join('')||'<div style="padding:10px;color:#aaa;text-align:center;font-size:.85em">کاربری یافت نشد</div>';
+        res.style.display='block';
+    },350);
+};
+window.addSingleMember=async(class_id,user_id,name)=>{
+    if(!class_id){showToast('ابتدا کلاس را ذخیره کنید',true);return;}
+    const r=await api('/api/exam_classes_api.php?action=add_members',{method:'POST',body:JSON.stringify({class_id,user_ids:[user_id]})});
+    if(r){showToast(`${name} اضافه شد`);document.getElementById('classUserResults').style.display='none';document.getElementById('classUserSearch').value='';editClass(class_id);}
+};
+window.openUserPickerForClass=async()=>{
+    const class_id=parseInt(document.getElementById('classId').value)||0;
+    if(!class_id){showToast('ابتدا کلاس را ذخیره کنید',true);return;}
+    document.getElementById('classUserSearch').focus();
+};
+
+// ===== نمایش کامل آزمون =====
+async function previewExam(exam_id){
+    const d=await api(`/api/exam_admin_get_detail.php?exam_id=${exam_id}`);
+    if(!d||!d.exam){showToast('خطا در بارگذاری',true);return;}
+    const e=d.exam;
+    const optLabels=['①','②','③','④','⑤'];
+    document.getElementById('examPreviewTitle').textContent=e.title;
+    let html=`<div style="padding:16px">
+        <div style="background:#f8faff;border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:.88em;color:#555;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+            <div>📅 شروع: ${e.start_at?gregorianToJalali(e.start_at):'-'}</div>
+            <div>⏱️ مدت: ${e.duration_minutes} دقیقه</div>
+            <div>❓ سوالات: ${(d.questions||[]).length}</div>
+            <div>📝 نوع: ${e.exam_type==='pdf'?'PDF':'آنلاین'}</div>
+            <div>➖ نمره منفی: ${e.negative_score?'بله':'خیر'}</div>
+            <div>✅ هر صحیح: ${e.score_per_correct}</div>
+        </div>`;
+
+    if(d.lessons&&d.lessons.length){
+        html+=`<h4 style="margin-bottom:10px;color:#1e3c72">📚 دروس آزمون</h4>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">
+            ${d.lessons.map(l=>`<span style="background:#e8f0fe;padding:4px 12px;border-radius:20px;font-size:.82em;color:#1e3c72">${esc(l.lesson_name)} (${l.from_question}-${l.to_question})</span>`).join('')}
+        </div>`;
+    }
+
+    if(d.questions&&d.questions.length){
+        html+=`<h4 style="margin-bottom:12px;color:#1e3c72">❓ سوالات و کلید پاسخ</h4>`;
+        d.questions.forEach(q=>{
+            const opts=[q.option_1,q.option_2,q.option_3,q.option_4,q.option_5].filter(Boolean);
+            html+=`<div style="border:1px solid #e0e7f7;border-radius:10px;padding:14px;margin-bottom:10px">
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+                    <strong style="color:#1e3c72">سوال ${q.question_number}</strong>
+                    ${q.correct_answer?`<span style="background:#37DEC0;color:white;padding:2px 10px;border-radius:12px;font-size:.8em">پاسخ: ${optLabels[q.correct_answer-1]||q.correct_answer}</span>`:'<span style="background:#fef3cd;color:#856404;padding:2px 10px;border-radius:12px;font-size:.8em">بدون کلید</span>'}
+                </div>
+                ${q.question_text?`<p style="margin-bottom:8px;font-size:.92em;line-height:1.7">${esc(q.question_text)}</p>`:''}
+                ${opts.length?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+                    ${opts.map((o,i)=>`<div style="padding:6px 10px;border-radius:7px;font-size:.85em;background:${q.correct_answer==i+1?'#e8fdf8':'#f8f9fa'};border:1px solid ${q.correct_answer==i+1?'#37DEC0':'#eee'};color:${q.correct_answer==i+1?'#1a8a6a':'#555'}">
+                        ${optLabels[i]} ${esc(o)}
+                    </div>`).join('')}
+                </div>`:''}
+                ${q.explanation?`<div style="margin-top:8px;padding:8px 12px;background:#fff9e6;border-right:3px solid #f39c12;border-radius:0 8px 8px 0;font-size:.82em;color:#7a5c00">💡 ${esc(q.explanation)}</div>`:''}
+                ${q.lesson_name?`<div style="margin-top:6px;font-size:.78em;color:#888">📚 ${esc(q.lesson_name)}</div>`:''}
+            </div>`;
+        });
+    } else {
+        html+=`<p style="color:#aaa;text-align:center;padding:20px">هنوز سوالی تعریف نشده</p>`;
+    }
+    html+='</div>';
+    document.getElementById('examPreviewContent').innerHTML=html;
+    document.getElementById('examPreviewModal').classList.add('open');
+}
+function printExamPreview(){window.print();}
+
+// ===== فیلتر سال بانک سوال =====
+async function loadBank(page=1){
+    bankPage=page;
+    const params=new URLSearchParams({action:'list',page,
+        field_id:document.getElementById('bankFieldF').value||'',
+        subject_id:document.getElementById('bankSubjectF').value||'',
+        chapter_id:document.getElementById('bankChapterF').value||'',
+        topic_id:document.getElementById('bankTopicF').value||'',
+        difficulty:document.getElementById('bankDiff').value||'',
+        search:document.getElementById('bankSearch').value||'',
+        source_year:document.getElementById('bankSourceYear')?.value||''
+    });
+    const d=await api(`/api/question_bank_api.php?${params}`);
+    if(!d)return;
+    const dm={easy:'🟢 آسان',medium:'🟡 متوسط',hard:'🔴 سخت'};
+    const optNums=['①','②','③','④'];
+    let h='';
+    (d.questions||[]).forEach(q=>{
+        const opts=[q.option_1,q.option_2,q.option_3,q.option_4].filter(Boolean);
+        h+=`<div class="q-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+                <span style="font-size:.75em;color:#888">${esc(q.field_name||'')}${q.subject_name?' ← '+esc(q.subject_name):''}${q.topic_name?' ← '+esc(q.topic_name):''}</span>
+                <div style="display:flex;gap:5px;align-items:center">
+                    ${q.source_exam?`<span style="font-size:.72em;color:#888">${esc(q.source_exam)} ${q.source_year||''}</span>`:''}
+                    <span style="background:#e8f0fe;padding:2px 8px;border-radius:10px;font-size:.75em">${dm[q.difficulty]||''}</span>
+                    <button class="btn btn-edit" onclick="openBankModal(${q.id})" style="font-size:.75em;padding:3px 8px">✏️</button>
+                    <button class="btn btn-danger" onclick="deleteBankQ(${q.id})" style="font-size:.75em;padding:3px 8px">🗑️</button>
+                </div>
+            </div>
+            <div class="q-text">${esc(q.question_text)}</div>
+            <div class="q-opts-grid">
+                ${opts.map((o,i)=>`<div class="q-opt ${q.correct_answer==i+1?'correct':''}">${optNums[i]} ${esc(o)}</div>`).join('')}
+            </div>
+        </div>`;
+    });
+    document.getElementById('bankTable').innerHTML=h||'<p style="color:#aaa;text-align:center;padding:30px">سوالی یافت نشد</p>';
+    let pg='';if(d.pages>1)for(let i=1;i<=d.pages;i++)pg+=`<span class="page-btn ${i===page?'active':''}" onclick="loadBank(${i})">${i}</span>`;
+    document.getElementById('bankPagination').innerHTML=pg;
+}
+
+// ===== گزارشات =====
+async function populateReportExams(){
+    const d=await api('/api/exam_admin_get_list.php?page=1&per=100');
+    if(!d)return;
+    document.getElementById('reportExamSel').innerHTML='<option value="">انتخاب آزمون...</option>'+(d.exams||[]).map(e=>`<option value="${e.id}">${esc(e.title)}</option>`).join('');
+}
+async function viewReport(id){
+    document.querySelector('[data-page="reports"]').click();
+    document.getElementById('reportExamSel').value=id;
+    await loadReport();
+}
+async function loadReport(){
+    const exam_id=document.getElementById('reportExamSel').value;if(!exam_id)return;
+    showToast('در حال بارگذاری گزارش...');
+    const d=await api(`/api/exam_admin_get_report.php?exam_id=${exam_id}`);
+    if(!d){showToast('خطا',true);return;}
+    const ov=d.overall||{};
+    let html=`<div class="stats-row">
+        <div class="stat"><div class="stat-n">${ov.participant_count||0}</div><div class="stat-l">👥 شرکت‌کنندگان</div></div>
+        <div class="stat b"><div class="stat-n">${ov.submitted_count||0}</div><div class="stat-l">✅ تحویل</div></div>
+        <div class="stat p"><div class="stat-n">${ov.avg_percentage||0}%</div><div class="stat-l">📊 میانگین درصد</div></div>
+        <div class="stat o"><div class="stat-n">${ov.avg_score||0}</div><div class="stat-l">📝 میانگین نمره</div></div>
+        <div class="stat"><div class="stat-n">${ov.max_score||0}</div><div class="stat-l">🏆 بالاترین</div></div>
+        <div class="stat b"><div class="stat-n">${ov.min_score||0}</div><div class="stat-l">📉 پایین‌ترین</div></div>
+    </div>`;
+
+    // رتبه‌بندی
+    if(d.participants&&d.participants.length){
+        html+=`<h4 style="margin:16px 0 10px;color:#1e3c72">🏆 رتبه‌بندی شرکت‌کنندگان</h4><div style="overflow-x:auto"><table><thead><tr><th>رتبه</th><th>نام</th><th>شماره</th><th>صحیح</th><th>غلط</th><th>نزده</th><th>درصد</th><th>نمره</th><th>زمان</th></tr></thead><tbody>`;
+        d.participants.forEach((p,i)=>{
+            const pct=parseFloat(p.percentage||0);
+            const clr=pct>=60?'#27ae60':pct>=40?'#f39c12':'#e74c3c';
+            html+=`<tr><td style="font-weight:bold;color:${i<3?'#f39c12':'#555'}">${i<3?['🥇','🥈','🥉'][i]:''}${i+1}</td>
+                <td style="text-align:right">${esc(p.full_name||'-')}</td>
+                <td>${esc(p.phone)}</td>
+                <td style="color:#27ae60">${p.correct||0}</td>
+                <td style="color:#e74c3c">${p.wrong||0}</td>
+                <td style="color:#888">${p.unanswered||0}</td>
+                <td><span style="color:${clr};font-weight:bold">${pct}%</span></td>
+                <td>${p.final_score||0}</td>
+                <td style="font-size:.8em">${Math.floor((p.time_spent||0)/60)}:${pad((p.time_spent||0)%60)}</td>
+            </tr>`;
+        });
+        html+='</tbody></table></div>';
+    }
+
+    // تحلیل دروس
+    if(d.lesson_analysis&&d.lesson_analysis.length){
+        html+=`<h4 style="margin:16px 0 10px;color:#1e3c72">📚 تحلیل دروس</h4><table><thead><tr><th>درس</th><th>میانگین</th><th>بالاترین</th><th>پایین‌ترین</th></tr></thead><tbody>`;
+        d.lesson_analysis.forEach(l=>{
+            const p=parseFloat(l.avg_percentage||0);const c=p>=60?'#27ae60':p>=40?'#f39c12':'#e74c3c';
+            html+=`<tr><td style="font-weight:bold">${esc(l.lesson_name)}</td>
+                <td><div style="display:flex;align-items:center;gap:8px"><div class="diff-bar"><div class="diff-fill" style="width:${p}%;background:${c}"></div></div><span style="color:${c};font-weight:bold">${p}%</span></div></td>
+                <td>${l.max_percentage||0}%</td><td>${l.min_percentage||0}%</td></tr>`;
+        });
+        html+='</tbody></table>';
+    }
+
+    // تحلیل سوالات
+    if(d.question_analysis&&d.question_analysis.length){
+        html+=`<h4 style="margin:16px 0 10px;color:#1e3c72">❓ تحلیل سوالات</h4><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>درصد صحیح</th><th>درصد غلط</th><th>نزده</th><th>گزینه‌ها ①②③④</th><th>زمان (ثانیه)</th></tr></thead><tbody>`;
+        d.question_analysis.forEach(q=>{
+            const cp=parseFloat(q.difficulty_index||0);const cc=cp>=60?'#27ae60':cp>=40?'#f39c12':'#e74c3c';
+            html+=`<tr><td style="font-weight:bold">${q.question_number}</td><td><span style="color:${cc};font-weight:bold">${cp}%</span></td><td>${q.wrong_percent||0}%</td><td>${q.unanswered_percent||0}%</td><td style="font-size:.8em;letter-spacing:2px">${q.opt1||0} ${q.opt2||0} ${q.opt3||0} ${q.opt4||0}</td><td>${q.avg_time_spent||0}</td></tr>`;
+        });
+        html+='</tbody></table></div>';
+    }
+
+    html+=`<div style="margin-top:14px"><button class="btn btn-secondary" onclick="window.open('/api/exam_admin_get_report.php?exam_id=${exam_id}&format=excel')">📥 خروجی اکسل</button></div>`;
+    document.getElementById('reportContent').innerHTML=html;
+    showToast('گزارش بارگذاری شد');
+}
+
+async function loadBankToExam(){
+    const exam_id=parseInt(document.getElementById('examId').value);
+    if(!exam_id){showToast('ابتدا آزمون را ذخیره کنید',true);return;}
+    // بارگذاری سوالات بانک با امکان انتخاب
+    const f=await api('/api/flashcard_admin_get_fields.php');
+    let fOpts='<option value="">همه رشته‌ها</option>'+(f||[]).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+    const modal=document.createElement('div');
+    modal.className='modal-overlay open';
+    modal.style.zIndex='2000';
+    modal.innerHTML=`<div class="modal" style="max-width:900px">
+        <div class="modal-header"><h3>📚 انتخاب از بانک سوال</h3><button class="btn btn-danger" onclick="this.closest('.modal-overlay').remove()">✕</button></div>
+        <div class="filter-bar" style="margin-bottom:12px">
+            <select id="bte_field" onchange="bteLoadSubs()" style="padding:7px;border:1px solid #dde;border-radius:8px">${fOpts}</select>
+            <select id="bte_subject" onchange="bteLoadChaps()" style="padding:7px;border:1px solid #dde;border-radius:8px"><option value="">همه درس‌ها</option></select>
+            <select id="bte_topic" onchange="bteLoadQ()" style="padding:7px;border:1px solid #dde;border-radius:8px"><option value="">همه مباحث</option></select>
+            <input type="text" id="bte_search" placeholder="🔍 جستجو..." oninput="bteLoadQ()" style="padding:7px;border:1px solid #dde;border-radius:8px">
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span id="bte_sel_count" style="font-size:.85em;color:#37DEC0;font-weight:bold">0 سوال انتخاب شده</span>
+            <button class="btn" onclick="bteAddToExam(${exam_id},this.closest('.modal-overlay'))">➕ افزودن به آزمون</button>
+        </div>
+        <div id="bte_list" style="max-height:450px;overflow-y:auto"></div>
+    </div>`;
+    document.body.appendChild(modal);
+    window.bteSelectedIds=new Set();
+    window.bteLoadSubs=async()=>{const fid=document.getElementById('bte_field').value;const s=await api(`/api/flashcard_admin_get_subjects.php?field_id=${fid}`);const sel=document.getElementById('bte_subject');sel.innerHTML='<option value="">همه درس‌ها</option>'+(s||[]).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');bteLoadQ();};
+    window.bteLoadChaps=async()=>{const sid=document.getElementById('bte_subject').value;const s=await api(`/api/flashcard_admin_get_topics.php?subject_id=${sid}`);const sel=document.getElementById('bte_topic');sel.innerHTML='<option value="">همه مباحث</option>'+(s||[]).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');bteLoadQ();};
+    window.bteLoadQ=async()=>{
+        const params=new URLSearchParams({action:'list',page:1,per:50,
+            field_id:document.getElementById('bte_field')?.value||'',
+            subject_id:document.getElementById('bte_subject')?.value||'',
+            topic_id:document.getElementById('bte_topic')?.value||'',
+            search:document.getElementById('bte_search')?.value||''});
+        const d=await api(`/api/question_bank_api.php?${params}`);
+        if(!d)return;
+        const optNums=['①','②','③','④'];
+        document.getElementById('bte_list').innerHTML=(d.questions||[]).map(q=>`
+            <div onclick="bteToggle(${q.id},this)" data-qid="${q.id}" style="padding:10px 14px;border:2px solid #eee;border-radius:10px;margin-bottom:6px;cursor:pointer;transition:.15s">
+                <div style="display:flex;align-items:flex-start;gap:10px">
+                    <input type="checkbox" style="margin-top:3px;width:16px;height:16px;cursor:pointer" ${bteSelectedIds.has(q.id)?'checked':''}>
+                    <div style="flex:1">
+                        <div style="font-size:.9em;margin-bottom:6px">${esc(q.question_text.substring(0,100)+(q.question_text.length>100?'...':''))}</div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:.8em">
+                            ${[q.option_1,q.option_2,q.option_3,q.option_4].filter(Boolean).map((o,i)=>`<span style="padding:3px 8px;border-radius:5px;background:${q.correct_answer==i+1?'#e8fdf8':'#f8f9fa'};color:${q.correct_answer==i+1?'#1a8a6a':'#555'}">${optNums[i]} ${esc(o)}</span>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            </div>`).join('')||'<p style="color:#aaa;text-align:center;padding:20px">سوالی یافت نشد</p>';
+        updateBteCount();
+    };
+    window.bteToggle=(id,el)=>{const cb=el.querySelector('input[type=checkbox]');if(bteSelectedIds.has(id)){bteSelectedIds.delete(id);cb.checked=false;el.style.borderColor='#eee';el.style.background='white';}else{bteSelectedIds.add(id);cb.checked=true;el.style.borderColor='#37DEC0';el.style.background='#f8fffe';}updateBteCount();};
+    window.updateBteCount=()=>{const el=document.getElementById('bte_sel_count');if(el)el.textContent=`${bteSelectedIds.size} سوال انتخاب شده`;};
+    window.bteAddToExam=async(exam_id,modal)=>{
+        if(!bteSelectedIds.size){showToast('حداقل یک سوال انتخاب کنید',true);return;}
+        const r=await api('/api/question_bank_api.php?action=add_to_exam',{method:'POST',body:JSON.stringify({exam_id,bank_ids:[...bteSelectedIds]})});
+        if(r&&r.success){showToast(r.message);modal.remove();loadAnswerKey(exam_id);}
+        else if(r)showToast(r.error,true);
+    };
+    bteLoadQ();
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.modal-overlay.open').forEach(m=>m.classList.remove('open'));}});
+
+loadExams();
+</script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>همه اخبار | آپوژن - گروه آموزشی تخصصی پزشکی و دندانپزشکی</title>
+    <meta name="description" content="آخرین اخبار و رویدادهای گروه آموزشی آپوژن در حوزه پزشکی، دندانپزشکی و آزمون‌های علوم پایه.">
+    <link rel="canonical" href="https://apogengroup.ir/all-news.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="همه اخبار | آپوژن - گروه آموزشی تخصصی پزشکی و دندانپزشکی">
+    <meta property="og:description" content="آخرین اخبار و رویدادهای گروه آموزشی آپوژن در حوزه پزشکی، دندانپزشکی و آزمون‌های علوم پایه.">
+    <meta property="og:url" content="https://apogengroup.ir/all-news.html">
+    <meta property="og:site_name" content="آپوژن">
+    <meta property="og:locale" content="fa_IR">
+    <meta name="robots" content="index, follow">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <style>
+        /* همان استایل‌های all-products.html */
+        * { margin:0; padding:0; box-sizing:border-box; font-family: 'B Nazanin', 'Tahoma', sans-serif; }
+        body { background: #f5f7fc; color: #1a1a2e; }
+        .header { background: white; box-shadow: 0 2px 20px rgba(0,0,0,0.08); position: sticky; top: 0; z-index: 1000; }
+        .header-container { max-width: 1300px; margin: 0 auto; padding: 12px 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .logo-text { font-size: 26px; font-weight: 800; color: #1e3c72; }
+        .nav-menu { display: flex; gap: 25px; align-items: center; flex-wrap: wrap; }
+        .nav-menu a { text-decoration: none; color: #2c3e50; font-weight: 500; transition: 0.3s; font-size: 15px; }
+        .nav-menu a:hover { color: #37DEC0; }
+        .header-buttons { display: flex; gap: 12px; align-items: center; }
+        .cart-icon { position: relative; cursor: pointer; font-size: 24px; background: none; border: none; color: #2c3e50; }
+        .cart-count { position: absolute; top: -8px; right: -12px; background: #e74c3c; color: white; font-size: 11px; padding: 2px 6px; border-radius: 20px; font-weight: bold; }
+        .btn-login, .btn-register, .user-welcome { padding: 7px 20px; border-radius: 30px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; transition: 0.3s; font-size: 14px; }
+        .btn-login { background: transparent; border: 2px solid #37DEC0; color: #37DEC0; }
+        .btn-login:hover { background: #37DEC0; color: white; }
+        .btn-register { background: #37DEC0; border: none; color: white; }
+        .btn-register:hover { background: #2bbca0; transform: translateY(-2px); }
+        .user-welcome { background: #f0f0f0; color: #2c3e50; border: none; cursor: pointer; }
+        
+        .container { max-width: 1300px; margin: 0 auto; padding: 20px; }
+        .search-box { display: flex; gap: 10px; margin-bottom: 20px; max-width: 500px; }
+        .search-box input { flex: 1; padding: 12px; border: 2px solid #ddd; border-radius: 25px; font-size: 16px; }
+        .search-box button { padding: 12px 25px; background: #37DEC0; color: white; border: none; border-radius: 25px; cursor: pointer; }
+        .news-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; margin-top: 20px; }
+        .news-card { background: white; border-radius: 20px; padding: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); cursor: pointer; transition: 0.3s; }
+        .news-card:hover { transform: translateY(-5px); }
+        .news-image { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; background: #ddd; }
+        .news-title { font-size: 1.3em; color: #1e3c72; margin-bottom: 10px; }
+        .news-date { color: #7f8c8d; font-size: 0.9em; margin-bottom: 10px; }
+        .news-summary { color: #4a5568; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 3; overflow: hidden; }
+        .pagination { display: flex; justify-content: center; gap: 10px; margin-top: 30px; flex-wrap: wrap; }
+        .page-item { padding: 8px 15px; border: 1px solid #ddd; background: white; border-radius: 8px; cursor: pointer; }
+        .page-item.active { background: #37DEC0; color: white; border-color: #37DEC0; }
+        .footer { background: #1a1a2e; color: #cbd5e0; padding: 40px 30px 25px; margin-top: 30px; }
+        .footer-container { max-width: 1300px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 30px; }
+        .footer-col h4 { color: white; margin-bottom: 15px; }
+        .footer-col a { color: #cbd5e0; text-decoration: none; display: block; margin-bottom: 8px; }
+        .footer-col a:hover { color: #37DEC0; }
+        .copyright { text-align: center; padding-top: 30px; margin-top: 25px; border-top: 1px solid #2d2d44; font-size: 0.85em; }
+        
+        @media (max-width: 768px) { .news-grid { grid-template-columns: 1fr; } .search-box { max-width: 100%; } .header-container { flex-direction: column; } }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="header-container">
+        <div class="logo-text">آپوژن</div>
+        <nav class="nav-menu">
+            <a href="index.html">خانه</a>
+            <a href="all-products.html">محصولات</a>
+            <a href="all-courses.html">دوره‌ها</a>
+            <a href="all-news.html" style="color:#37DEC0;">اخبار</a>
+            <a href="index.html#about">درباره ما</a>
+        </nav>
+        <div class="header-buttons" id="headerButtons">
+            <button class="cart-icon">🛒 <span id="cartCount">0</span></button>
+            <a href="login.html" class="btn-login">ورود</a>
+            <a href="register.html" class="btn-register">ثبت‌نام</a>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <h1>همه اخبار</h1>
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="جستجوی خبر..." onkeyup="if(event.key==='Enter') loadNews(1)">
+        <button onclick="loadNews(1)">🔍 جستجو</button>
+    </div>
+    <div class="news-grid" id="newsList"></div>
+    <div class="pagination" id="pagination"></div>
+</div>
+
+<footer class="footer">
+    <div class="footer-container">
+        <div class="footer-col"><h4>درباره آپوژن</h4><p>گروه آموزشی پیشرو در علوم پزشکی</p></div>
+        <div class="footer-col"><h4>دسترسی سریع</h4><a href="index.html">خانه</a><a href="all-products.html">محصولات</a><a href="all-courses.html">دوره‌ها</a><a href="all-news.html">اخبار</a></div>
+        <div class="footer-col"><h4>تماس</h4><p>📞 ۰۲۱-۱۲۳۴۵۶۷۸</p><p>✉️ info@apogen.ir</p></div>
+    </div>
+    <div class="copyright">© ۱۴۰۴ گروه آموزشی آپوژن</div>
+</footer>
+
+<script>
+    async function loadNews(page = 1) {
+        const search = document.getElementById('searchInput').value;
+        const url = `/api/get_all_news.php?page=${page}&search=${encodeURIComponent(search)}`;
+        try {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('HTTP error');
+            const data = await res.json();
+            if (!data.news) return;
+            const container = document.getElementById('newsList');
+            container.innerHTML = '';
+            data.news.forEach(n => {
+                const card = document.createElement('div');
+                card.className = 'news-card';
+                card.innerHTML = `
+                    ${n.image ? `<img src="uploads/${n.image}" alt="${n.title}" class="news-image" onerror="this.style.display='none'">` : ''}
+                    <div class="news-title">${n.title}</div>
+                    <div class="news-date">📅 ${n.created_at}</div>
+                    <div class="news-summary">${(n.summary || n.content || '').substring(0, 150)}...</div>
+                `;
+                card.addEventListener('click', () => {
+                    window.location.href = `news-detail.html?slug=${n.slug || n.id}`;
+                });
+                container.appendChild(card);
+            });
+            let pagHtml = '';
+            for (let i = 1; i <= data.total_pages; i++) {
+                pagHtml += `<span class="page-item ${i===page?'active':''}" onclick="loadNews(${i})">${i}</span>`;
+            }
+            document.getElementById('pagination').innerHTML = pagHtml;
+        } catch(err) {
+            console.error(err);
+            document.getElementById('newsList').innerHTML = '<p style="text-align:center; color:#888;">مشکل در بارگذاری</p>';
+        }
+    }
+    loadNews();
+</script>
+</body>
+</html>

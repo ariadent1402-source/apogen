@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فلش کارت‌ها | آپوژن</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'B Nazanin','Tahoma',sans-serif}
+        body{background:#f0f4fc;color:#1a1a2e}
+        .header{background:#fff;box-shadow:0 2px 20px rgba(0,0,0,.08);padding:12px 30px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+        .logo-text{font-size:26px;font-weight:800;color:#1e3c72}
+        .container{max-width:920px;margin:0 auto;padding:20px}
+
+        /* انتخاب پکیج */
+        #packageSelector{background:#fff;border-radius:16px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,.07);margin-bottom:24px}
+        #packageSelector h2{margin-bottom:16px;color:#1e3c72}
+        .pkg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+        .pkg-card{border:2px solid #e0e7f7;border-radius:14px;padding:18px;cursor:pointer;transition:.25s;background:#f8faff}
+        .pkg-card:hover,.pkg-card.active{border-color:#37DEC0;background:#e8fdf8}
+        .pkg-card h4{margin-bottom:6px;color:#1e3c72}
+        .pkg-card p{font-size:.85em;color:#666}
+
+        /* آمار */
+        .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:14px;margin:20px 0}
+        .stat-card{background:#fff;padding:14px;border-radius:14px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+        .stat-number{font-size:1.9em;font-weight:bold;color:#1e3c72}
+        .stat-label{color:#7f8c8d;font-size:.85em;margin-top:4px}
+        .streak-fire{color:#f39c12}
+
+        /* فیلتر */
+        .filters{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0;justify-content:center}
+        .filters select,.filters input{padding:8px 14px;border:1px solid #dde;border-radius:20px;font-size:.9em;background:#fff}
+
+        /* کارت فلش */
+        .flashcard-container{perspective:1200px;margin:24px 0}
+        .flashcard{width:100%;max-width:620px;margin:0 auto;height:340px;position:relative;cursor:pointer;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,0,.2,1)}
+        .flashcard.flipped{transform:rotateY(180deg)}
+        .flashcard .side{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:22px;padding:28px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-shadow:0 12px 35px rgba(0,0,0,.1)}
+        .flashcard .front{background:#fff}
+        .flashcard .back{transform:rotateY(180deg);background:#e8f8f4}
+        .flashcard .side h3{font-size:1.1em;color:#7f8c8d;margin-bottom:12px;text-transform:uppercase;letter-spacing:.05em}
+        .side-content{font-size:1.15em;line-height:1.9;max-height:200px;overflow-y:auto;width:100%;word-break:break-word}
+        .side-content img{max-width:100%;max-height:140px;object-fit:contain;border-radius:10px;margin:8px 0;display:block}
+        .card-hint{color:#aaa;font-size:.8em;margin-top:10px}
+        .card-badge{position:absolute;top:14px;left:14px;background:#1e3c72;color:#fff;font-size:.75em;padding:3px 10px;border-radius:20px}
+        .card-star{position:absolute;top:14px;right:14px;font-size:1.3em;cursor:pointer;user-select:none}
+
+        /* دکمه‌ها */
+        .card-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+        .btn{background:#37DEC0;border:none;padding:10px 22px;border-radius:30px;color:#fff;font-weight:bold;cursor:pointer;transition:.25s;font-size:.95em}
+        .btn:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(55,222,192,.35)}
+        .btn-danger{background:#e74c3c}.btn-danger:hover{box-shadow:0 6px 18px rgba(231,76,60,.35)}
+        .btn-secondary{background:#7f8c8d}.btn-warning{background:#f39c12}
+        .btn-warning:hover{box-shadow:0 6px 18px rgba(243,156,18,.35)}
+        .btn-purple{background:#8e44ad}.btn-purple:hover{box-shadow:0 6px 18px rgba(142,68,173,.35)}
+        .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+        /* پیشرفت */
+        .progress-bar{background:#e0e7f7;border-radius:10px;height:9px;margin:18px 0;overflow:hidden}
+        .progress-bar .fill{height:100%;background:linear-gradient(90deg,#37DEC0,#1e3c72);transition:width .4s}
+
+        /* یادداشت */
+        .note-area{background:#fff;border-radius:14px;padding:16px;margin-top:18px;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+        .note-area textarea{width:100%;border:1px solid #dde;border-radius:10px;padding:10px;resize:vertical;min-height:70px;font-family:inherit;font-size:.9em}
+        .note-area .note-actions{display:flex;gap:8px;margin-top:8px;justify-content:flex-end}
+
+        /* Heatmap */
+        .heatmap-section{background:#fff;border-radius:16px;padding:20px;margin-top:22px;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+        .heatmap-section h3{margin-bottom:14px;color:#1e3c72}
+        .heatmap{display:flex;flex-wrap:wrap;gap:4px}
+        .hm-day{width:14px;height:14px;border-radius:3px;background:#e8f0fe;title:attr(title)}
+        .hm-day.l1{background:#b3d9f5}.hm-day.l2{background:#5ab0e8}.hm-day.l3{background:#1e8cc8}.hm-day.l4{background:#1e3c72}
+
+        /* مودال آزمون */
+        .exam-modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:2000;justify-content:center;align-items:center}
+        .exam-modal.open{display:flex}
+        .exam-modal .modal-inner{background:#fff;padding:30px;border-radius:22px;max-width:480px;width:92%;max-height:90vh;overflow-y:auto}
+        .exam-modal h3{margin-bottom:16px}
+        .form-group{margin-bottom:14px}
+        .form-group label{display:block;margin-bottom:5px;font-weight:bold;font-size:.9em}
+        .form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 12px;border:1px solid #dde;border-radius:9px;font-family:inherit}
+        .exam-result{background:#e8f6ef;padding:18px;border-radius:14px;margin-top:16px;text-align:center}
+        .exam-result .score{font-size:2.4em;font-weight:bold;color:#27ae60}
+
+        /* مودال آزمون در حین انجام */
+        .exam-live-bar{background:#1e3c72;color:#fff;padding:6px 16px;border-radius:30px;font-size:.85em;margin-bottom:12px;display:inline-block}
+
+        /* Toast */
+        #toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(30px);background:#2c3e50;color:#fff;padding:12px 26px;border-radius:50px;z-index:3000;opacity:0;transition:.35s;font-size:.9em;pointer-events:none}
+        #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+        /* امنیت: انتخاب متن روی کارت غیرفعال */
+        .flashcard .side{user-select:none;-webkit-user-select:none}
+
+        @media(max-width:768px){.flashcard{height:280px}.side-content{font-size:1em}.stats{grid-template-columns:repeat(2,1fr)}}
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="logo-text">آپوژن | فلش کارت</div>
+    <button class="btn btn-secondary" onclick="window.history.back()">← بازگشت</button>
+</header>
+
+<div class="container">
+
+    <!-- انتخاب پکیج -->
+    <div id="packageSelector">
+        <h2>📦 پکیج‌های من</h2>
+        <div class="pkg-grid" id="pkgGrid"><p style="color:#999">در حال بارگذاری...</p></div>
+    </div>
+
+    <!-- بخش اصلی مطالعه (پنهان تا پکیج انتخاب شود) -->
+    <div id="studySection" style="display:none">
+
+        <!-- آمار -->
+        <div class="stats" id="statsContainer">
+            <div class="stat-card"><div class="stat-number" id="statTotal">0</div><div class="stat-label">کل کارت‌ها</div></div>
+            <div class="stat-card"><div class="stat-number" id="statToday">0</div><div class="stat-label">مطالعه امروز</div></div>
+            <div class="stat-card"><div class="stat-number" id="statMastered">0</div><div class="stat-label">تسلط یافته</div></div>
+            <div class="stat-card"><div class="stat-number streak-fire" id="statStreak">0 🔥</div><div class="stat-label">روزهای متوالی</div></div>
+        </div>
+
+        <!-- فیلترها -->
+        <div class="filters">
+            <select id="filterType" onchange="applyFilters()">
+                <option value="all">همه کارت‌ها</option>
+                <option value="due">🔔 نیاز به مرور</option>
+                <option value="starred">⭐ ستاره‌دار</option>
+                <option value="wrong">❌ فقط اشتباه</option>
+                <option value="new">🆕 جدید</option>
+                <option value="mastered">✅ تسلط یافته</option>
+            </select>
+            <select id="filterSubject" onchange="applyFilters()"><option value="all">همه دروس</option></select>
+            <select id="filterDifficulty" onchange="applyFilters()">
+                <option value="all">همه سطوح</option>
+                <option value="easy">آسان</option>
+                <option value="medium">متوسط</option>
+                <option value="hard">سخت</option>
+            </select>
+            <input type="text" id="searchInput" placeholder="🔍 جستجو..." oninput="applyFilters()">
+        </div>
+
+        <!-- کارت فلش -->
+        <div class="flashcard-container">
+            <div class="flashcard" id="flashcard">
+                <div class="side front" id="cardFront">
+                    <span class="card-badge" id="cardBadge">ساده</span>
+                    <span class="card-star" id="cardStar" onclick="toggleStar(event)" title="ستاره">☆</span>
+                    <h3>سوال</h3>
+                    <div class="side-content" id="questionContent"></div>
+                    <p class="card-hint">👆 برای دیدن پاسخ کلیک کنید</p>
+                </div>
+                <div class="side back" id="cardBack">
+                    <h3>پاسخ</h3>
+                    <div class="side-content" id="answerContent"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- دکمه‌های اصلی -->
+        <div class="card-actions">
+            <button class="btn btn-secondary" id="btnPrev" onclick="prevCard()">◀ قبلی</button>
+            <button class="btn" id="btnFlip" onclick="showAnswer()">نمایش پاسخ</button>
+            <button class="btn btn-secondary" id="btnNext" onclick="nextCard()">بعدی ▶</button>
+        </div>
+        <div class="card-actions" id="rateButtons" style="display:none">
+            <button class="btn" onclick="rateCard(true)">✅ بلد بودم</button>
+            <button class="btn btn-warning" onclick="rateCard(null)">🤔 مرور شود</button>
+            <button class="btn btn-danger" onclick="rateCard(false)">❌ بلد نبودم</button>
+        </div>
+
+        <!-- نوار پیشرفت -->
+        <div class="progress-bar"><div class="fill" id="progressFill" style="width:0%"></div></div>
+        <p style="text-align:center;color:#999;font-size:.9em" id="progressText">0 از 0</p>
+
+        <!-- یادداشت شخصی -->
+        <div class="note-area">
+            <strong>📝 یادداشت شخصی:</strong>
+            <textarea id="noteText" placeholder="یادداشت اختصاصی برای این کارت..."></textarea>
+            <div class="note-actions">
+                <button class="btn btn-secondary" style="padding:6px 16px;font-size:.85em" onclick="saveNote()">💾 ذخیره یادداشت</button>
+            </div>
+        </div>
+
+        <!-- دکمه‌های ابزار -->
+        <div class="card-actions" style="margin-top:22px">
+            <button class="btn btn-secondary" onclick="shuffleCards()">🔀 مرور تصادفی</button>
+            <button class="btn btn-purple" onclick="openExamModal()">📝 آزمون</button>
+            <button class="btn btn-danger" onclick="resetProgress()">🔄 ریست پیشرفت</button>
+        </div>
+
+        <!-- Heatmap -->
+        <div class="heatmap-section">
+            <h3>📆 تاریخچه مطالعه (۳۶۵ روز)</h3>
+            <div class="heatmap" id="heatmap"></div>
+        </div>
+
+    </div><!-- /studySection -->
+</div><!-- /container -->
+
+<!-- مودال آزمون -->
+<div class="exam-modal" id="examModal">
+    <div class="modal-inner">
+        <div id="examSetup">
+            <h3>📝 تنظیمات آزمون</h3>
+            <div class="form-group"><label>تعداد سوالات</label><input type="number" id="examCount" value="10" min="1" max="100"></div>
+            <div class="form-group"><label>نوع سوالات</label>
+                <select id="examType">
+                    <option value="all">همه</option>
+                    <option value="wrong">فقط اشتباه</option>
+                    <option value="starred">ستاره‌دار</option>
+                    <option value="due">نیاز به مرور</option>
+                </select>
+            </div>
+            <div class="card-actions">
+                <button class="btn" onclick="startExamNow()">شروع آزمون</button>
+                <button class="btn btn-secondary" onclick="closeExamModal()">انصراف</button>
+            </div>
+        </div>
+        <div id="examLive" style="display:none">
+            <span class="exam-live-bar" id="examProgress">سوال ۱ از ۱۰</span>
+            <h3 id="examQuestion" style="margin:16px 0;line-height:1.8"></h3>
+            <div id="examImage"></div>
+            <div id="examAnswerBlock" style="display:none">
+                <p style="color:#888;font-size:.85em;margin-bottom:6px">پاسخ:</p>
+                <div style="background:#f0f8f5;border-radius:12px;padding:14px;line-height:1.8" id="examAnswer"></div>
+                <div class="card-actions" style="margin-top:14px">
+                    <button class="btn" onclick="answerExam(true)">✅ درست پاسخ دادم</button>
+                    <button class="btn btn-danger" onclick="answerExam(false)">❌ اشتباه</button>
+                </div>
+            </div>
+            <div id="examShowBtn" style="margin-top:14px;text-align:center">
+                <button class="btn btn-secondary" onclick="revealExamAnswer()">نمایش پاسخ</button>
+            </div>
+        </div>
+        <div id="examResult" style="display:none">
+            <h3>نتیجه آزمون</h3>
+            <div class="exam-result">
+                <div class="score" id="examScore">0%</div>
+                <p id="examDetail" style="margin-top:8px"></p>
+            </div>
+            <div class="card-actions" style="margin-top:16px">
+                <button class="btn" onclick="closeExamModal()">بستن</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+// =====================================================
+// داده‌ها
+// =====================================================
+let allCards     = [];   // همه کارت‌ها از سرور
+let filteredCards = [];  // بعد از اعمال فیلتر
+let currentIndex = 0;
+let isFlipped    = false;
+let currentPkgId = null;
+
+// آزمون
+let examCards    = [];
+let examIndex    = 0;
+let examAnswers  = []; // [{flashcard_id, is_correct}]
+
+// =====================================================
+// راه‌اندازی
+// =====================================================
+async function init() {
+    await loadMyPackages();
+}
+
+// =====================================================
+// پکیج‌ها
+// =====================================================
+async function loadMyPackages() {
+    const pkgs = await api('/api/flashcard_get_user_packages.php');
+    const grid = document.getElementById('pkgGrid');
+    if (!pkgs || !pkgs.length) {
+        grid.innerHTML = '<p style="color:#999">شما هنوز پکیج فلش‌کارتی خریداری نکرده‌اید.</p>';
+        return;
+    }
+    grid.innerHTML = '';
+    pkgs.forEach(p => {
+        const d = document.createElement('div');
+        d.className = 'pkg-card';
+        d.innerHTML = `<h4>${esc(p.title)}</h4><p>${esc(p.description||'')}</p>`;
+        d.onclick = () => selectPackage(p.id, d);
+        grid.appendChild(d);
+    });
+    // اگر فقط یک پکیج باشد، خودکار انتخاب شود
+    if (pkgs.length === 1) pkgs[0] && selectPackage(pkgs[0].id, grid.firstChild);
+}
+
+async function selectPackage(pkgId, el) {
+    document.querySelectorAll('.pkg-card').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    currentPkgId = pkgId;
+    document.getElementById('studySection').style.display = 'block';
+    await loadCards(pkgId);
+    await loadDashboard();
+}
+
+// =====================================================
+// بارگذاری کارت‌ها
+// =====================================================
+async function loadCards(pkgId) {
+    const data = await api(`/api/flashcard_get_cards.php?package_id=${pkgId}`);
+    if (!data || data.error) { toast(data?.error || 'خطا در بارگذاری کارت‌ها', true); return; }
+    allCards = data;
+    buildSubjectFilter();
+    applyFilters();
+}
+
+function buildSubjectFilter() {
+    const seen = {};
+    allCards.forEach(c => { if (c.subject_name) seen[c.subject_name] = true; });
+    const sel = document.getElementById('filterSubject');
+    sel.innerHTML = '<option value="all">همه دروس</option>';
+    Object.keys(seen).forEach(s => {
+        const o = document.createElement('option');
+        o.value = s; o.textContent = s;
+        sel.appendChild(o);
+    });
+}
+
+// =====================================================
+// فیلتر
+// =====================================================
+function applyFilters() {
+    const type       = document.getElementById('filterType').value;
+    const subject    = document.getElementById('filterSubject').value;
+    const difficulty = document.getElementById('filterDifficulty').value;
+    const search     = document.getElementById('searchInput').value.trim().toLowerCase();
+    const now        = new Date();
+
+    filteredCards = allCards.filter(c => {
+        if (type === 'due' && !(c.next_review && new Date(c.next_review) <= now)) return false;
+        if (type === 'starred' && !c.is_starred) return false;
+        if (type === 'wrong' && !(c.wrong_count > 0)) return false;
+        if (type === 'new' && c.status !== 'new') return false;
+        if (type === 'mastered' && c.status !== 'mastered') return false;
+        if (subject !== 'all' && c.subject_name !== subject) return false;
+        if (difficulty !== 'all' && c.difficulty !== difficulty) return false;
+        if (search && !(c.question.toLowerCase().includes(search) || c.answer.toLowerCase().includes(search))) return false;
+        return true;
+    });
+
+    currentIndex = 0;
+    if (filteredCards.length) showCard(0);
+    else {
+        document.getElementById('questionContent').textContent = 'هیچ کارتی یافت نشد';
+        document.getElementById('answerContent').textContent = '';
+        updateProgress();
+    }
+}
+
+// =====================================================
+// نمایش کارت
+// =====================================================
+function showCard(idx) {
+    if (!filteredCards.length) return;
+    currentIndex = ((idx % filteredCards.length) + filteredCards.length) % filteredCards.length;
+    const c = filteredCards[currentIndex];
+
+    // XSS-safe
+    setText('questionContent', c.question);
+    if (c.question_image) appendImg('questionContent', c.question_image);
+    setText('answerContent', c.answer);
+    if (c.answer_image) appendImg('answerContent', c.answer_image);
+
+    // بج نوع کارت
+    const typeMap = {simple:'ساده', image:'تصویری', fill_blank:'جای خالی', multi_part:'چند بخشی'};
+    document.getElementById('cardBadge').textContent = typeMap[c.type] || 'ساده';
+
+    // ستاره
+    document.getElementById('cardStar').textContent = c.is_starred ? '⭐' : '☆';
+
+    // یادداشت
+    document.getElementById('noteText').value = c.note || '';
+
+    // پشت و رو
+    const fc = document.getElementById('flashcard');
+    fc.classList.remove('flipped');
+    isFlipped = false;
+    document.getElementById('rateButtons').style.display = 'none';
+
+    updateProgress();
+}
+
+function setText(elId, text) {
+    document.getElementById(elId).textContent = text;
+}
+function appendImg(elId, src) {
+    const img = document.createElement('img');
+    img.src = 'uploads/' + esc(src);
+    img.alt = '';
+    document.getElementById(elId).appendChild(img);
+}
+
+function nextCard() { showCard(currentIndex + 1); }
+function prevCard() { showCard(currentIndex - 1); }
+
+function showAnswer() {
+    document.getElementById('flashcard').classList.add('flipped');
+    isFlipped = true;
+    document.getElementById('rateButtons').style.display = 'flex';
+}
+
+document.getElementById('flashcard').addEventListener('click', function() {
+    if (!isFlipped) showAnswer();
+});
+
+// =====================================================
+// ارزیابی
+// =====================================================
+async function rateCard(correct) {
+    const c = filteredCards[currentIndex];
+    if (!c) return;
+    const res = await api('/api/flashcard_update_progress.php', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ flashcard_id: c.id, is_correct: correct === true })
+    });
+    if (res && res.success) {
+        // به‌روز کردن کارت در حافظه
+        c.status = res.status;
+        c.next_review = res.next_review;
+        if (correct === true) { c.correct_count = (c.correct_count||0)+1; c.wrong_count = 0; }
+        else if (correct === false) { c.wrong_count = (c.wrong_count||0)+1; c.correct_count = 0; }
+        toast(correct === true ? '✅ عالی!' : correct === false ? '❌ دوباره مرور می‌کنیم' : '🔄 به زودی مرور می‌شود');
+        await loadDashboard(); // آمار را از سرور واقعی بگیر
+        nextCard();
+    }
+}
+
+// =====================================================
+// ستاره
+// =====================================================
+async function toggleStar(e) {
+    e && e.stopPropagation();
+    const c = filteredCards[currentIndex];
+    if (!c) return;
+    const res = await api('/api/flashcard_toggle_star.php', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({flashcard_id: c.id})
+    });
+    if (res && res.success) {
+        c.is_starred = res.is_starred;
+        // همچنین در allCards به‌روز کن
+        const orig = allCards.find(x => x.id === c.id);
+        if (orig) orig.is_starred = res.is_starred;
+        document.getElementById('cardStar').textContent = res.is_starred ? '⭐' : '☆';
+        toast(res.is_starred ? '⭐ ستاره شد' : 'ستاره برداشته شد');
+    }
+}
+
+// =====================================================
+// یادداشت
+// =====================================================
+async function saveNote() {
+    const c = filteredCards[currentIndex];
+    if (!c) return;
+    const note = document.getElementById('noteText').value;
+    const res = await api('/api/flashcard_save_note.php', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({flashcard_id: c.id, note})
+    });
+    if (res && res.success) { c.note = note; toast('یادداشت ذخیره شد'); }
+}
+
+// =====================================================
+// ریست پیشرفت (واقعی - به سرور می‌رود)
+// =====================================================
+async function resetProgress() {
+    if (!confirm('آیا از ریست پیشرفت همه کارت‌های این پکیج مطمئن هستید؟')) return;
+    const res = await api('/api/flashcard_reset_progress.php', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({package_id: currentPkgId})
+    });
+    if (res && res.success) {
+        toast('پیشرفت ریست شد');
+        await loadCards(currentPkgId);
+        await loadDashboard();
+    }
+}
+
+// =====================================================
+// مرور تصادفی
+// =====================================================
+function shuffleCards() {
+    for (let i = filteredCards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [filteredCards[i], filteredCards[j]] = [filteredCards[j], filteredCards[i]];
+    }
+    showCard(0);
+    toast('🔀 کارت‌ها مرتب‌سازی تصادفی شدند');
+}
+
+// =====================================================
+// پیشرفت
+// =====================================================
+function updateProgress() {
+    const total = filteredCards.length;
+    const done  = filteredCards.filter(c => c.status === 'mastered' || c.status === 'review').length;
+    document.getElementById('progressFill').style.width = total ? (done / total * 100) + '%' : '0%';
+    document.getElementById('progressText').textContent = `${currentIndex + 1} از ${total} (${done} تسلط یافته)`;
+}
+
+// =====================================================
+// آمار داشبورد (واقعی از سرور)
+// =====================================================
+async function loadDashboard() {
+    const d = await api('/api/flashcard_get_dashboard.php');
+    if (!d) return;
+    document.getElementById('statTotal').textContent   = allCards.length;
+    document.getElementById('statToday').textContent   = d.today_total || 0;
+    document.getElementById('statMastered').textContent = d.mastered || 0;
+    document.getElementById('statStreak').textContent  = (d.streak || 0) + ' 🔥';
+    buildHeatmap(d.heatmap || []);
+}
+
+// =====================================================
+// Heatmap
+// =====================================================
+function buildHeatmap(history) {
+    const hm = document.getElementById('heatmap');
+    hm.innerHTML = '';
+    const map = {};
+    history.forEach(h => { map[h.study_date] = h.total_cards; });
+
+    const today = new Date();
+    for (let i = 364; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(d.getDate() - i);
+        const key = d.toISOString().slice(0, 10);
+        const count = map[key] || 0;
+        const el = document.createElement('div');
+        el.className = 'hm-day' + (count >= 30 ? ' l4' : count >= 15 ? ' l3' : count >= 5 ? ' l2' : count > 0 ? ' l1' : '');
+        el.title = key + ': ' + count + ' کارت';
+        hm.appendChild(el);
+    }
+}
+
+// =====================================================
+// آزمون
+// =====================================================
+function openExamModal() {
+    document.getElementById('examSetup').style.display = 'block';
+    document.getElementById('examLive').style.display = 'none';
+    document.getElementById('examResult').style.display = 'none';
+    document.getElementById('examModal').classList.add('open');
+}
+function closeExamModal() {
+    document.getElementById('examModal').classList.remove('open');
+    examCards = []; examIndex = 0; examAnswers = [];
+}
+
+function startExamNow() {
+    const count = Math.max(1, parseInt(document.getElementById('examCount').value) || 10);
+    const type  = document.getElementById('examType').value;
+    const now   = new Date();
+
+    let pool = [...allCards];
+    if (type === 'wrong')   pool = pool.filter(c => c.wrong_count > 0);
+    if (type === 'starred') pool = pool.filter(c => c.is_starred);
+    if (type === 'due')     pool = pool.filter(c => c.next_review && new Date(c.next_review) <= now);
+
+    if (!pool.length) { toast('کارتی برای این فیلتر یافت نشد', true); return; }
+
+    // shuffle
+    for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    examCards   = pool.slice(0, Math.min(count, pool.length));
+    examIndex   = 0;
+    examAnswers = [];
+
+    document.getElementById('examSetup').style.display = 'none';
+    document.getElementById('examLive').style.display = 'block';
+    showExamCard();
+}
+
+function showExamCard() {
+    if (examIndex >= examCards.length) { endExam(); return; }
+    const c = examCards[examIndex];
+    document.getElementById('examProgress').textContent = `سوال ${examIndex+1} از ${examCards.length}`;
+    document.getElementById('examQuestion').textContent = c.question;
+    const imgEl = document.getElementById('examImage');
+    imgEl.innerHTML = '';
+    if (c.question_image) {
+        const img = document.createElement('img');
+        img.src = 'uploads/' + esc(c.question_image);
+        img.style.maxWidth = '100%'; img.style.borderRadius = '10px'; img.style.margin = '10px 0';
+        imgEl.appendChild(img);
+    }
+    document.getElementById('examAnswerBlock').style.display = 'none';
+    document.getElementById('examShowBtn').style.display = 'block';
+}
+
+function revealExamAnswer() {
+    const c = examCards[examIndex];
+    document.getElementById('examAnswer').textContent = c.answer;
+    document.getElementById('examAnswerBlock').style.display = 'block';
+    document.getElementById('examShowBtn').style.display = 'none';
+}
+
+async function answerExam(correct) {
+    const c = examCards[examIndex];
+    examAnswers.push({ flashcard_id: c.id, is_correct: correct });
+
+    // همزمان پیشرفت واقعی هم ثبت کن
+    await api('/api/flashcard_update_progress.php', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({flashcard_id: c.id, is_correct: correct})
+    });
+
+    examIndex++;
+    if (examIndex >= examCards.length) endExam();
+    else showExamCard();
+}
+
+async function endExam() {
+    document.getElementById('examLive').style.display = 'none';
+    document.getElementById('examResult').style.display = 'block';
+
+    const correct = examAnswers.filter(a => a.is_correct).length;
+    const total   = examAnswers.length;
+    const score   = total ? Math.round(correct / total * 100) : 0;
+
+    document.getElementById('examScore').textContent  = score + '%';
+    document.getElementById('examDetail').textContent = `✅ ${correct} درست | ❌ ${total - correct} غلط از ${total} سوال`;
+
+    // ذخیره نتیجه در دیتابیس
+    await api('/api/flashcard_save_exam.php', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+            title: 'آزمون ' + new Date().toLocaleDateString('fa-IR'),
+            total_questions: total,
+            correct_answers: correct,
+            wrong_answers: total - correct,
+            answers: examAnswers
+        })
+    });
+    await loadDashboard();
+}
+
+// =====================================================
+// ابزار
+// =====================================================
+function esc(str) {
+    return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function toast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.background = isError ? '#e74c3c' : '#2c3e50';
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+async function api(url, opts = {}) {
+    try {
+        const r = await fetch(url, opts);
+        return await r.json();
+    } catch(e) {
+        toast('خطای شبکه', true);
+        return null;
+    }
+}
+
+// =====================================================
+// شروع
+// =====================================================
+init();
+</script>
+</body>
+</html>

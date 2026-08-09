@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>همه محصولات | آپوژن - گروه آموزشی تخصصی پزشکی و دندانپزشکی</title>
+    <meta name="description" content="مشاهده و خرید آنلاین تمامی محصولات آموزشی آپوژن شامل جزوات، پکیج‌ها و منابع تخصصی آزمون‌های علوم پایه پزشکی و دندانپزشکی.">
+    <link rel="canonical" href="https://apogengroup.ir/all-products.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="همه محصولات | آپوژن - گروه آموزشی تخصصی پزشکی و دندانپزشکی">
+    <meta property="og:description" content="مشاهده و خرید آنلاین تمامی محصولات آموزشی آپوژن شامل جزوات، پکیج‌ها و منابع تخصصی آزمون‌های علوم پایه پزشکی و دندانپزشکی.">
+    <meta property="og:url" content="https://apogengroup.ir/all-products.html">
+    <meta property="og:site_name" content="آپوژن">
+    <meta property="og:locale" content="fa_IR">
+    <meta name="robots" content="index, follow">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family: 'B Nazanin', 'Tahoma', sans-serif; }
+        body { background: #f5f7fc; color: #1a1a2e; line-height: 1.6; }
+
+        /* ====== هدر (دقیقا مطابق index.html) ====== */
+        .header { background: white; box-shadow: 0 2px 20px rgba(0,0,0,0.08); position: sticky; top: 0; z-index: 1000; }
+        .header-container { max-width: 1300px; margin: 0 auto; padding: 12px 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .logo-area { display: flex; align-items: center; gap: 10px; }
+        .logo-icon { width: 45px; height: 45px; background: #37DEC0; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; color: white; overflow: hidden; }
+        .logo-icon img { width: 100%; height: 100%; object-fit: cover; }
+        .logo-text { font-size: 26px; font-weight: 800; color: #1e3c72; }
+        .nav-menu { display: flex; gap: 25px; align-items: center; flex-wrap: wrap; }
+        .nav-menu a { text-decoration: none; color: #2c3e50; font-weight: 500; transition: 0.3s; font-size: 15px; }
+        .nav-menu a:hover { color: #37DEC0; }
+        .header-buttons { display: flex; gap: 12px; align-items: center; }
+        .cart-icon { position: relative; cursor: pointer; font-size: 24px; background: none; border: none; color: #2c3e50; }
+        .cart-count { position: absolute; top: -8px; right: -12px; background: #e74c3c; color: white; font-size: 11px; padding: 2px 6px; border-radius: 20px; font-weight: bold; }
+        .btn-login, .btn-register, .user-welcome { padding: 7px 20px; border-radius: 30px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; transition: 0.3s; font-size: 14px; }
+        .btn-login { background: transparent; border: 2px solid #37DEC0; color: #37DEC0; }
+        .btn-login:hover { background: #37DEC0; color: white; }
+        .btn-register { background: #37DEC0; border: none; color: white; }
+        .btn-register:hover { background: #2bbca0; transform: translateY(-2px); }
+        .user-welcome { background: #f0f0f0; color: #2c3e50; border: none; cursor: pointer; }
+
+        .container { max-width: 1300px; margin: 0 auto; padding: 20px; }
+        .page-heading { font-size: 1.8em; color: #1e3c72; margin-bottom: 20px; }
+        .search-box { display: flex; gap: 10px; margin-bottom: 25px; max-width: 500px; }
+        .search-box input { flex: 1; padding: 12px; border: 2px solid #ddd; border-radius: 25px; font-size: 16px; }
+        .search-box input:focus { outline: none; border-color: #37DEC0; }
+        .search-box button { padding: 12px 25px; background: #37DEC0; color: white; border: none; border-radius: 25px; cursor: pointer; font-weight: 600; }
+        .search-box button:hover { background: #2bbca0; }
+
+        /* ====== کارت محصول (هماهنگ با index.html) ====== */
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; margin-top: 10px; }
+        .product-card { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.08); transition: 0.3s; display: flex; flex-direction: column; }
+        .product-card:hover { transform: translateY(-5px); }
+
+        /* کادر ثابت برای عکس - تصویر بدون کشیدگی در کادر فیت میشود */
+        .product-image { height: 200px; background: #eef1f8; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+        .product-image img { width: 100%; height: 100%; object-fit: contain; }
+
+        .product-info { padding: 20px; display: flex; flex-direction: column; flex-grow: 1; }
+        .product-title { font-size: 1.2em; margin-bottom: 8px; color: #1e3c72; }
+        .product-desc { color: #4a5568; font-size: 0.9em; display: -webkit-box; -webkit-line-clamp: 1; overflow: hidden; margin-bottom: 10px; }
+        .price-block { margin: 6px 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+        .new-price { color: #27ae60; font-weight: bold; font-size: 1.2em; }
+        .old-price { color: #e74c3c; text-decoration: line-through; font-size: 0.9em; }
+        .discount-percent { background: #e74c3c; color: white; padding: 2px 8px; border-radius: 20px; font-size: 0.75em; }
+
+        /* ====== چیدمان جدید دکمه‌ها: ردیف تایمر+جزئیات، سپس دکمه افزودن کامل پایین ====== */
+        .timer-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; margin-bottom: 12px; }
+        .timer { background: #f39c12; color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.8em; white-space: nowrap; }
+        .btn-detail { background: #3498db; color: white; border: none; padding: 6px 16px; border-radius: 20px; cursor: pointer; font-size: 0.85em; text-decoration: none; text-align: center; transition: 0.2s; }
+        .btn-detail:hover { background: #2d80b8; }
+        .product-actions { width: 100%; display: flex; gap: 8px; }
+        .add-to-cart { background: #37DEC0; border: none; padding: 10px 12px; border-radius: 25px; color: white; font-weight: bold; cursor: pointer; flex: 1; font-size: 0.9em; transition: 0.2s; }
+        .add-to-cart:hover { background: #2bbca0; }
+        .btn-download-mini { background: #9b59b6; color: white; border: none; padding: 10px 14px; border-radius: 25px; text-decoration: none; font-size: 0.85em; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+        .btn-download-mini:hover { background: #8347a0; }
+
+        .pagination { display: flex; justify-content: center; gap: 10px; margin-top: 30px; flex-wrap: wrap; }
+        .page-item { padding: 8px 15px; border: 1px solid #ddd; background: white; border-radius: 8px; cursor: pointer; }
+        .page-item.active { background: #37DEC0; color: white; border-color: #37DEC0; }
+
+        .footer { background: #1a1a2e; color: #cbd5e0; padding: 40px 30px 25px; margin-top: 30px; }
+        .footer-container { max-width: 1300px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 30px; }
+        .footer-col h4 { color: white; margin-bottom: 15px; }
+        .footer-col a { color: #cbd5e0; text-decoration: none; display: block; margin-bottom: 8px; }
+        .footer-col a:hover { color: #37DEC0; }
+        .copyright { text-align: center; padding-top: 30px; margin-top: 25px; border-top: 1px solid #2d2d44; font-size: 0.85em; }
+
+        /* ====== شناورها (دقیقا مطابق index.html) ====== */
+        .floating-buttons { position: fixed; bottom: 20px; left: 20px; z-index: 999; display: flex; flex-direction: column; gap: 12px; }
+        .floating-btn { width: 55px; height: 55px; border-radius: 50%; background: white; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.3s; overflow: hidden; animation: float 3s ease-in-out infinite; }
+        .floating-btn:hover { transform: scale(1.08); animation: none; }
+        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        .floating-btn img { width: 70%; height: 70%; object-fit: contain; }
+
+        /* ====== توست سفارشی (دقیقا مطابق index.html - جایگزین alert) ====== */
+        .custom-toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px); background: #2c3e50; color: white; padding: 12px 24px; border-radius: 50px; font-size: 14px; z-index: 3000; transition: 0.3s; opacity: 0; pointer-events: none; }
+        .custom-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        @media (max-width: 768px) {
+            .products-grid { grid-template-columns: 1fr; }
+            .search-box { max-width: 100%; }
+            .header-container { flex-direction: column; }
+            .floating-buttons { bottom: 15px; left: 15px; gap: 8px; }
+            .floating-btn { width: 45px; height: 45px; }
+            .custom-toast { white-space: normal; text-align: center; max-width: 90%; font-size: 12px; padding: 10px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="header-container">
+        <div class="logo-area">
+            <div class="logo-icon" id="logoIcon">
+                <img src="uploads/logo.png" alt="لوگو آپوژن" id="logoImg" style="display:none;">
+                <span id="defaultLogoIcon">آ</span>
+            </div>
+            <div class="logo-text">آپوژن</div>
+        </div>
+        <nav class="nav-menu">
+            <a href="index.html">خانه</a>
+            <a href="all-products.html" style="color:#37DEC0;">محصولات</a>
+            <a href="all-courses.html">دوره‌ها</a>
+            <a href="all-news.html">اخبار</a>
+            <a href="index.html#about">درباره ما</a>
+        </nav>
+        <div class="header-buttons" id="headerButtons"></div>
+    </div>
+</header>
+
+<div class="container">
+    <h1 class="page-heading">همه محصولات</h1>
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="جستجوی محصول..." onkeyup="if(event.key==='Enter') loadProducts(1)">
+        <button onclick="loadProducts(1)">🔍 جستجو</button>
+    </div>
+    <div class="products-grid" id="productsList"></div>
+    <div class="pagination" id="pagination"></div>
+</div>
+
+<footer class="footer">
+    <div class="footer-container">
+        <div class="footer-col"><h4>درباره آپوژن</h4><p>گروه آموزشی پیشرو در علوم پزشکی</p></div>
+        <div class="footer-col"><h4>دسترسی سریع</h4><a href="index.html">خانه</a><a href="all-products.html">محصولات</a><a href="all-courses.html">دوره‌ها</a><a href="all-news.html">اخبار</a></div>
+        <div class="footer-col"><h4>تماس</h4><p>📞 ۰۲۱-۱۲۳۴۵۶۷۸</p><p>✉️ info@apogen.ir</p></div>
+    </div>
+    <div class="copyright">© ۱۴۰۴ گروه آموزشی آپوژن</div>
+</footer>
+
+<div class="floating-buttons">
+    <div class="floating-btn" id="telegramBtn"><img src="uploads/telegram-icon.png" alt="تلگرام"></div>
+    <div class="floating-btn" id="bleBtn"><img src="uploads/ble-icon.png" alt="بله"></div>
+    <div class="floating-btn" id="supportBtn"><img src="uploads/support-icon.png" alt="پشتیبانی"></div>
+</div>
+
+<div id="customToast" class="custom-toast"></div>
+
+<script>
+    // ====== متغیرها ======
+    let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+    let cart = [];
+
+    function showCustomMessage(msg, duration = 3000) {
+        const toast = document.getElementById('customToast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), duration);
+    }
+
+    // ====== لوگو ======
+    const logoImg = document.getElementById('logoImg');
+    const defaultLogo = document.getElementById('defaultLogoIcon');
+    const testLogo = new Image();
+    testLogo.onload = () => { logoImg.style.display = 'block'; defaultLogo.style.display = 'none'; };
+    testLogo.onerror = () => { logoImg.style.display = 'none'; defaultLogo.style.display = 'flex'; };
+    testLogo.src = 'uploads/logo.png';
+
+    // ====== هدر (دقیقا مطابق رفتار index.html) ======
+    async function fetchAndFixUserName() {
+        if (currentUser && currentUser.id) {
+            try {
+                const res = await fetch(`/api/get_user_profile.php?user_id=${currentUser.id}`);
+                const data = await res.json();
+                if (data.success && data.profile.firstName) {
+                    currentUser.full_name = data.profile.firstName;
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                }
+            } catch(e) {}
+        }
+        updateHeaderButtons();
+    }
+
+    function updateHeaderButtons() {
+        const container = document.getElementById('headerButtons');
+        if (currentUser && currentUser.id) {
+            container.innerHTML = `
+                <button class="cart-icon" id="cartBtn">🛒 <span id="cartCount" class="cart-count">${cart.reduce((s,i)=>s+i.quantity,0)}</span></button>
+                <div class="user-welcome" id="welcomeUserBtn">سلام ${currentUser.full_name || 'کاربر'}!</div>
+                <button class="btn-login" id="logoutBtn">خروج</button>
+            `;
+            document.getElementById('welcomeUserBtn')?.addEventListener('click', () => { window.location.href = 'student-panel.html'; });
+            document.getElementById('logoutBtn')?.addEventListener('click', () => { localStorage.removeItem('currentUser'); location.reload(); });
+        } else {
+            container.innerHTML = `
+                <button class="cart-icon" id="cartBtn">🛒 <span id="cartCount">0</span></button>
+                <a href="login.html" class="btn-login">ورود</a>
+                <a href="register.html" class="btn-register">ثبت‌نام</a>
+            `;
+        }
+    }
+
+    async function loadCart() {
+        if (!currentUser) return;
+        try {
+            const res = await fetch(`/api/get_cart.php?user_id=${currentUser.id}`);
+            cart = await res.json();
+            const count = document.getElementById('cartCount');
+            if (count) count.innerText = cart.reduce((s,i) => s + i.quantity, 0);
+        } catch(err) {}
+    }
+
+    // ====== تایمر شمارش معکوس (دقیقا مطابق index.html) ======
+    function startCountdown(timerElement, endTimeStr) {
+        if (timerElement._interval) clearInterval(timerElement._interval);
+        let totalSeconds = 0;
+        const daysMatch = endTimeStr.match(/(\d+)d/);
+        const hoursMatch = endTimeStr.match(/(\d+)h/);
+        const minsMatch = endTimeStr.match(/(\d+)m/);
+        if (daysMatch || hoursMatch || minsMatch) {
+            if (daysMatch) totalSeconds += parseInt(daysMatch[1]) * 86400;
+            if (hoursMatch) totalSeconds += parseInt(hoursMatch[1]) * 3600;
+            if (minsMatch) totalSeconds += parseInt(minsMatch[1]) * 60;
+        } else {
+            const parsedDate = Date.parse(endTimeStr.replace(/-/g, '/'));
+            if (!isNaN(parsedDate)) totalSeconds = Math.floor((parsedDate - Date.now()) / 1000);
+        }
+        if (totalSeconds <= 0) { timerElement.innerHTML = "⏳ زمان پایان یافته"; return; }
+        function update() {
+            if (totalSeconds <= 0) { timerElement.innerHTML = "⏳ پایان تخفیف"; clearInterval(timerElement._interval); return; }
+            const days = Math.floor(totalSeconds / 86400);
+            const hours = Math.floor((totalSeconds % 86400) / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            let text = "";
+            if (days > 0) text += days + " روز ";
+            if (hours > 0 || days > 0) text += hours + ":";
+            text += (minutes < 10 ? "0" : "") + minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
+            timerElement.innerHTML = "⏳ " + text;
+            totalSeconds--;
+        }
+        update();
+        timerElement._interval = setInterval(update, 1000);
+    }
+
+    // ====== بارگذاری و رندر محصولات با چیدمان جدید دکمه‌ها + تایمر فعال ======
+    async function loadProducts(page = 1) {
+        const search = document.getElementById('searchInput').value;
+        const url = `/api/get_all_products.php?page=${page}&search=${encodeURIComponent(search)}`;
+        try {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('HTTP error');
+            const data = await res.json();
+            if (!data.products) return;
+            const container = document.getElementById('productsList');
+            container.innerHTML = '';
+            if (data.products.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#888;">محصولی یافت نشد</p>';
+            }
+            data.products.forEach(p => {
+                let shortDesc = (p.description || '').split(/[.\n]/)[0];
+                if (shortDesc.length > 80) shortDesc = shortDesc.substring(0, 80) + '...';
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="product-image">
+                        ${p.image ? `<img src="uploads/${p.image}" alt="${p.title}" onerror="this.parentElement.innerHTML='📦'">` : '📦'}
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">${p.title}</h3>
+                        <p class="product-desc">${shortDesc}</p>
+                        <div class="price-block">
+                            ${p.old_price ? `<span class="old-price">${Number(p.old_price).toLocaleString()} تومان</span>` : ''}
+                            <span class="new-price">${Number(p.price).toLocaleString()} تومان</span>
+                            ${p.discount ? `<span class="discount-percent">٪${p.discount}</span>` : ''}
+                        </div>
+                        <div class="timer-row">
+                            ${p.timer ? `<div class="timer" data-timer="${p.timer}">⏳ محاسبه...</div>` : '<div></div>'}
+                            <a href="product-detail.html?slug=${p.slug || p.id}" class="btn-detail">📋 جزئیات</a>
+                        </div>
+                        <div class="product-actions">
+                            <button class="add-to-cart" data-id="${p.id}">🛒 افزودن به سبد خرید</button>
+                            ${p.file_url ? `<a href="${p.file_url}" class="btn-download-mini" download title="دانلود">📥</a>` : ''}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            // فعالسازی تایمرها
+            document.querySelectorAll('#productsList .timer').forEach(timerDiv => {
+                const timerVal = timerDiv.dataset.timer;
+                if (timerVal && timerVal !== '') startCountdown(timerDiv, timerVal);
+            });
+
+            // رویداد افزودن به سبد خرید
+            document.querySelectorAll('#productsList .add-to-cart').forEach(btn => {
+                btn.addEventListener('click', async function() {
+                    if (!currentUser) { showCustomMessage('لطفاً ابتدا وارد شوید', 3000); setTimeout(()=>window.location.href='login.html', 900); return; }
+                    try {
+                        const res = await fetch('/api/add_to_cart.php', {
+                            method: 'POST', headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ user_id: currentUser.id, product_id: parseInt(this.dataset.id), quantity: 1 })
+                        });
+                        const result = await res.json();
+                        if (result.success) { showCustomMessage('✅ به سبد خرید اضافه شد', 2500); loadCart(); }
+                        else showCustomMessage('❌ خطا در افزودن به سبد', 3000);
+                    } catch(err) { showCustomMessage('❌ خطا در ارتباط با سرور', 3000); }
+                });
+            });
+
+            let pagHtml = '';
+            for (let i = 1; i <= data.total_pages; i++) {
+                pagHtml += `<span class="page-item ${i===page?'active':''}" onclick="loadProducts(${i})">${i}</span>`;
+            }
+            document.getElementById('pagination').innerHTML = pagHtml;
+        } catch(err) {
+            console.error(err);
+            document.getElementById('productsList').innerHTML = '<p style="text-align:center; color:#888;">مشکل در بارگذاری محصولات</p>';
+        }
+    }
+
+    document.getElementById('telegramBtn')?.addEventListener('click', () => window.open('https://t.me/Apogeninstitute', '_blank'));
+    document.getElementById('bleBtn')?.addEventListener('click', () => window.open('https://ble.ir/join/ANs23Uw9ia', '_blank'));
+    document.getElementById('supportBtn')?.addEventListener('click', () => window.open('https://ble.ir/apogenadmin', '_blank'));
+
+    fetchAndFixUserName();
+    if (currentUser) loadCart();
+    loadProducts();
+</script>
+</body>
+</html>

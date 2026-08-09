@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صفحه آزمون | آپوژن</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Tahoma','B Nazanin',sans-serif}
+body{background:#f0f2f8;color:#2c3e50;overflow-x:hidden}
+/* هدر */
+.exam-header{background:linear-gradient(135deg,#1e3c72,#2a5298);color:white;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.exam-title{font-size:.95em;font-weight:bold;max-width:40%}
+.exam-timer{font-size:1.4em;font-weight:bold;font-family:monospace;background:rgba(255,255,255,.15);padding:6px 18px;border-radius:20px;letter-spacing:2px}
+.exam-timer.warning{background:rgba(231,76,60,.4);animation:pulse 1s infinite}
+.exam-timer.danger{background:rgba(231,76,60,.8);animation:pulse .5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.header-actions{display:flex;gap:10px;align-items:center}
+/* لایه اصلی */
+.exam-layout{display:flex;height:calc(100vh - 56px)}
+/* سایدبار سوالات */
+.q-sidebar{width:220px;background:white;overflow-y:auto;padding:12px;flex-shrink:0;box-shadow:2px 0 8px rgba(0,0,0,.06)}
+.q-sidebar h4{font-size:.82em;color:#7f8c8d;margin-bottom:10px;text-align:center}
+.q-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.q-dot{height:34px;border-radius:7px;border:2px solid #dde;background:white;cursor:pointer;font-size:.82em;font-weight:bold;color:#555;transition:.15s}
+.q-dot:hover{border-color:#37DEC0;background:#e8fdf8}
+.q-dot.answered{background:#37DEC0;border-color:#37DEC0;color:white}
+.q-dot.marked{background:#f39c12;border-color:#f39c12;color:white}
+.q-dot.active{box-shadow:0 0 0 3px #1e3c72}
+.q-dot.wrong-guess{background:#e74c3c;border-color:#e74c3c;color:white}
+.sidebar-legend{margin-top:12px;font-size:.75em;color:#888}
+.legend-item{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.legend-dot{width:14px;height:14px;border-radius:3px}
+/* محتوای اصلی */
+.exam-content{flex:1;overflow-y:auto;padding:20px;display:flex;gap:16px}
+/* PDF mode */
+.pdf-panel{flex:1;display:flex;flex-direction:column}
+.pdf-frame{flex:1;border:none;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.1);min-height:500px}
+.answer-key-panel{width:280px;background:white;border-radius:14px;padding:16px;box-shadow:0 2px 12px rgba(0,0,0,.06);height:fit-content;position:sticky;top:80px}
+.answer-key-panel h3{font-size:.9em;color:#1e3c72;margin-bottom:12px;text-align:center;border-bottom:2px solid #37DEC0;padding-bottom:8px}
+.ak-list{max-height:calc(100vh - 220px);overflow-y:auto}
+.ak-item{display:flex;align-items:center;gap:8px;padding:5px 4px;border-radius:7px;margin-bottom:3px}
+.ak-item:hover{background:#f8faff}
+.ak-num{width:28px;height:28px;border-radius:50%;background:#1e3c72;color:white;display:flex;align-items:center;justify-content:center;font-size:.78em;font-weight:bold;flex-shrink:0}
+.ak-opts{display:flex;gap:3px}
+.ak-opt-btn{width:30px;height:30px;border-radius:6px;border:2px solid #dde;background:white;cursor:pointer;font-size:.8em;font-weight:bold;transition:.12s;color:#555}
+.ak-opt-btn:hover{border-color:#37DEC0;background:#e8fdf8}
+.ak-opt-btn.sel-1{background:#e74c3c;border-color:#e74c3c;color:white}
+.ak-opt-btn.sel-2{background:#37DEC0;border-color:#37DEC0;color:white}
+.ak-opt-btn.sel-3{background:#3b82f6;border-color:#3b82f6;color:white}
+.ak-opt-btn.sel-4{background:#f39c12;border-color:#f39c12;color:white}
+.ak-opt-btn.sel-5{background:#8e44ad;border-color:#8e44ad;color:white}
+/* Online mode */
+.question-card{background:white;border-radius:16px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.06);flex:1;max-width:800px;margin:0 auto;height:fit-content}
+.q-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.q-number-badge{background:#1e3c72;color:white;padding:5px 14px;border-radius:20px;font-size:.85em;font-weight:bold}
+.q-lesson-tag{background:#e8f0fe;color:#1e3c72;padding:3px 10px;border-radius:10px;font-size:.78em}
+.q-text{font-size:1.05em;line-height:1.9;color:#1a1a2e;margin-bottom:20px}
+.q-image{max-width:100%;border-radius:10px;margin-bottom:14px;display:block}
+.options-grid{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.option-btn{padding:13px 18px;border-radius:12px;border:2px solid #e0e7f7;background:white;cursor:pointer;text-align:right;font-size:.93em;line-height:1.6;transition:.15s;color:#2c3e50;display:flex;align-items:flex-start;gap:10px;width:100%}
+.option-btn:hover{border-color:#37DEC0;background:#f8fffe}
+.option-btn.selected{border-color:#37DEC0;background:#e8fdf8;color:#1a8a6a;font-weight:bold}
+.opt-label{width:28px;height:28px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:.82em;flex-shrink:0;margin-top:1px}
+.option-btn.selected .opt-label{background:#37DEC0;border-color:#37DEC0;color:white}
+.q-actions{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid #eee}
+.btn{border:none;padding:9px 20px;border-radius:20px;cursor:pointer;font-size:.88em;font-family:inherit;transition:.2s}
+.btn-primary{background:#37DEC0;color:white}
+.btn-secondary{background:#7f8c8d;color:white}
+.btn-warning{background:#f39c12;color:white}
+.btn-danger{background:#e74c3c;color:white}
+.btn-dark{background:#1e3c72;color:white}
+.btn:hover{opacity:.85}
+.mark-btn{background:none;border:2px solid #f39c12;color:#f39c12;padding:7px 14px;border-radius:20px;cursor:pointer;font-size:.82em}
+.mark-btn.marked{background:#f39c12;color:white}
+/* modal تایید تحویل */
+.confirm-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:1000;justify-content:center;align-items:center}
+.confirm-overlay.open{display:flex}
+.confirm-box{background:white;border-radius:18px;padding:28px;max-width:440px;width:90%;box-shadow:0 8px 30px rgba(0,0,0,.2);text-align:center}
+.confirm-box h3{margin-bottom:10px;color:#1e3c72}
+.confirm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0;padding:14px;background:#f8faff;border-radius:12px}
+.cstat{text-align:center}
+.cstat-n{font-size:1.5em;font-weight:bold}
+.cstat-l{font-size:.75em;color:#888}
+/* offline indicator */
+.offline-banner{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#e74c3c;color:white;padding:8px 20px;border-radius:20px;font-size:.83em;z-index:500;display:none}
+.offline-banner.show{display:block}
+.save-indicator{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2c3e50;color:white;padding:6px 16px;border-radius:20px;font-size:.78em;z-index:500;opacity:0;transition:.3s}
+.save-indicator.show{opacity:1}
+/* نتیجه */
+.result-page{display:none;flex:1;padding:20px;overflow-y:auto}
+.result-page.active{display:block}
+.result-card{background:white;border-radius:16px;padding:24px;margin-bottom:16px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.score-circle{width:120px;height:120px;border-radius:50%;border:6px solid #37DEC0;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;flex-direction:column}
+.score-pct{font-size:1.8em;font-weight:bold;color:#1e3c72}
+.score-label{font-size:.75em;color:#888}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.stat-box{text-align:center;padding:12px;border-radius:12px;background:#f8faff}
+.stat-n{font-size:1.4em;font-weight:bold;color:#1e3c72}
+.stat-l{font-size:.75em;color:#888}
+.lesson-bar{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0f0f0}
+.l-name{min-width:120px;font-size:.85em;color:#555}
+.l-bar-wrap{flex:1;background:#e0e7f7;border-radius:6px;height:10px;overflow:hidden}
+.l-bar{height:100%;border-radius:6px;transition:width .5s}
+.l-pct{min-width:40px;font-size:.82em;font-weight:bold;text-align:left}
+.answer-review{border:1px solid #e0e7f7;border-radius:10px;padding:12px;margin-bottom:8px;font-size:.88em}
+.answer-review.correct-ans{border-color:#37DEC0;background:#f8fffe}
+.answer-review.wrong-ans{border-color:#e74c3c;background:#fff8f8}
+.answer-review.skip-ans{border-color:#f39c12;background:#fffdf0}
+@media(max-width:768px){.q-sidebar{display:none}.exam-layout{flex-direction:column}.answer-key-panel{width:100%;position:static}.exam-content{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<!-- هدر -->
+<div class="exam-header">
+    <div class="exam-title" id="examTitle">در حال بارگذاری...</div>
+    <div class="exam-timer" id="timerDisplay">--:--</div>
+    <div class="header-actions">
+        <button class="btn btn-warning" id="submitBtn" onclick="openConfirm()">تحویل آزمون</button>
+    </div>
+</div>
+
+<div id="offlineBanner" class="offline-banner">⚠️ اتصال اینترنت قطع شده — پاسخ‌ها به صورت محلی ذخیره می‌شوند</div>
+<div id="saveIndicator" class="save-indicator">💾 ذخیره شد</div>
+
+<div class="exam-layout" id="examLayout">
+    <!-- سایدبار سوالات -->
+    <div class="q-sidebar" id="qSidebar">
+        <h4>نقشه سوالات</h4>
+        <div class="q-grid" id="qGrid"></div>
+        <div class="sidebar-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#37DEC0"></div>پاسخ داده</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#f39c12"></div>علامت‌گذاری</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#dde;border:1px solid #ccc"></div>پاسخ نداده</div>
+        </div>
+    </div>
+
+    <!-- محتوای آزمون آنلاین -->
+    <div class="exam-content" id="onlineContent">
+        <div class="question-card" id="questionCard">
+            <div class="q-meta">
+                <span class="q-number-badge" id="qNumberBadge">سوال ۱</span>
+                <span class="q-lesson-tag" id="qLessonTag"></span>
+            </div>
+            <div id="qImageWrap"></div>
+            <div class="q-text" id="qText">در حال بارگذاری سوال...</div>
+            <div class="options-grid" id="optionsGrid"></div>
+            <div class="q-actions">
+                <button class="btn btn-secondary" id="prevBtn" onclick="goQuestion(-1)">◀ قبلی</button>
+                <div style="display:flex;gap:8px">
+                    <button class="mark-btn" id="markBtn" onclick="toggleMark()">🔖 علامت‌گذاری</button>
+                    <button class="btn btn-primary" onclick="clearAnswer()">پاک</button>
+                </div>
+                <button class="btn btn-primary" id="nextBtn" onclick="goQuestion(1)">بعدی ▶</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- محتوای آزمون PDF -->
+    <div class="exam-content" id="pdfContent" style="display:none">
+        <div class="pdf-panel">
+            <iframe id="pdfFrame" class="pdf-frame" src=""></iframe>
+        </div>
+        <div class="answer-key-panel">
+            <h3>🔑 کلید پاسخ</h3>
+            <div class="ak-list" id="akList"></div>
+            <div style="margin-top:12px">
+                <button class="btn btn-dark" style="width:100%" onclick="openConfirm()">✅ تحویل آزمون</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- صفحه نتیجه -->
+    <div class="result-page" id="resultPage">
+        <div class="result-card" style="text-align:center" id="resultSummary"></div>
+        <div class="result-card" id="lessonResultsCard" style="display:none">
+            <h3 style="margin-bottom:14px;color:#1e3c72">📚 عملکرد درسی</h3>
+            <div id="lessonResultsContent"></div>
+        </div>
+        <div class="result-card" id="subgroupResultsCard" style="display:none">
+            <h3 style="margin-bottom:14px;color:#1e3c72">📐 نتایج زیرگروه‌ها</h3>
+            <div id="subgroupResultsContent"></div>
+        </div>
+        <div class="result-card" id="answerReviewCard" style="display:none">
+            <h3 style="margin-bottom:14px;color:#1e3c72">📋 مرور پاسخنامه</h3>
+            <div id="answerReviewContent"></div>
+        </div>
+        <div style="text-align:center;margin:20px 0">
+            <button class="btn btn-dark" onclick="goBackToPanel()">← بازگشت به پنل</button>
+        </div>
+    </div>
+</div>
+
+<!-- مودال تایید تحویل -->
+<div class="confirm-overlay" id="confirmOverlay">
+    <div class="confirm-box">
+        <h3>📝 تحویل آزمون</h3>
+        <p style="color:#888;font-size:.88em;margin-bottom:10px">آیا از تحویل آزمون اطمینان دارید؟</p>
+        <div class="confirm-stats" id="confirmStats"></div>
+        <p style="color:#e74c3c;font-size:.82em;margin-bottom:16px">⚠️ پس از تحویل امکان تغییر پاسخ وجود ندارد</p>
+        <div style="display:flex;gap:10px;justify-content:center">
+            <button class="btn btn-secondary" onclick="closeConfirm()">انصراف</button>
+            <button class="btn btn-danger" onclick="submitExam()">✅ تحویل می‌دم</button>
+        </div>
+    </div>
+</div>
+
+<script>
+'use strict';
+// ===== متغیرهای اصلی =====
+const params   = new URLSearchParams(location.search);
+const EXAM_ID  = parseInt(params.get('exam_id'))  || 0;
+const SESS_ID  = parseInt(params.get('session_id'))|| 0;
+const VIEW_MODE = params.get('view') === 'result';
+const user     = JSON.parse(localStorage.getItem('currentUser') || '{}');
+
+if ((!EXAM_ID || !SESS_ID) && !VIEW_MODE) {
+    alert('دسترسی نامعتبر — برگشت به پنل');
+    location.href = 'student-panel.html';
+}
+
+if (!user || !user.id) {
+    alert('لطفاً وارد شوید');
+    location.href = 'login.html';
+}
+
+let examData    = null;
+let questions   = [];
+let answers     = {};
+let currentIdx  = 0;
+let timerSec    = 0;
+let timerInterval = null;
+let autoSaveInterval = null;
+let qStartTime  = Date.now();
+let examStartTime = Date.now();
+let isOnline    = navigator.onLine;
+let pendingSave = false;
+const STORAGE_KEY = `exam_answers_${EXAM_ID}_${SESS_ID}`;
+
+// ===== ابزار =====
+async function api(url, opts = {}) {
+    try {
+        const r = await fetch(url, {headers:{'Content-Type':'application/json'}, credentials:'include', ...opts});
+        return await r.json();
+    } catch(e) { return null; }
+}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function toFarsiNum(n){return String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);}
+function showSaveIndicator(msg='💾 ذخیره شد'){
+    const el=document.getElementById('saveIndicator');
+    el.textContent=msg; el.classList.add('show');
+    clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+function goBackToPanel() {
+    if (window.opener && !window.opener.closed) {
+        window.opener.focus();
+        window.close();
+    } else {
+        window.location.href = 'student-panel.html';
+    }
+}
+
+function saveLocal() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            answers, currentIdx, savedAt: Date.now()
+        }));
+    } catch(e) {}
+}
+function loadLocal() {
+    try {
+        const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (d && d.answers) {
+            answers    = d.answers;
+            currentIdx = d.currentIdx || 0;
+            return true;
+        }
+    } catch(e) {}
+    return false;
+}
+function clearLocal() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+}
+
+window.addEventListener('online',  () => { isOnline=true;  document.getElementById('offlineBanner').classList.remove('show'); syncPending(); });
+window.addEventListener('offline', () => { isOnline=false; document.getElementById('offlineBanner').classList.add('show'); });
+
+async function syncPending() {
+    if (!pendingSave) return;
+    await saveAnswersToServer();
+    pendingSave = false;
+}
+
+// ===== بارگذاری آزمون =====
+async function initExam() {
+    if (VIEW_MODE) {
+        await showResultOnly();
+        return;
+    }
+
+    const d = await api(`/api/exam_get_questions.php?session_id=${SESS_ID}&exam_id=${EXAM_ID}&user_id=${user.id}`);
+    if (!d || d.error) {
+        if (d?.error?.includes('تحویل') || d?.error?.includes('submitted')) {
+            await showResultOnly();
+            return;
+        }
+        alert(d?.error || 'خطا در بارگذاری آزمون');
+        goBackToPanel();
+        return;
+    }
+    if (d.session.status === 'submitted') { 
+        await showResultOnly(); 
+        return; 
+    }
+
+    examData  = d.exam;
+    questions = d.questions;
+    document.getElementById('examTitle').textContent = examData.title;
+
+    const startedAt   = new Date(d.session.started_at.replace(/-/g,'/')).getTime();
+    const durationSec = (examData.duration || 60) * 60;
+    const elapsed     = Math.floor((Date.now() - startedAt) / 1000);
+    timerSec          = Math.max(0, durationSec - elapsed);
+    examStartTime     = startedAt;
+
+    Object.entries(d.answers || {}).forEach(([qid, a]) => {
+        answers[qid] = {selected: a.selected, marked: a.is_marked || 0, time_spent: 0};
+    });
+
+    const local = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (local && local.answers) {
+        Object.entries(local.answers).forEach(([qid, a]) => {
+            if (!answers[qid] || local.savedAt > (d.serverTime || 0)) {
+                answers[qid] = a;
+            }
+        });
+    }
+
+    if (examData.exam_type === 'pdf') {
+        setupPDF();
+    } else {
+        setupOnline();
+    }
+
+    renderQGrid();
+    startTimer();
+    startAutoSave();
+
+    window.addEventListener('beforeunload', e => {
+        saveLocal();
+        e.preventDefault();
+        e.returnValue = 'آزمون در جریان است. آیا مطمئنید؟';
+    });
+}
+
+async function showResultOnly() {
+    document.getElementById('examLayout').style.display = 'none';
+    document.getElementById('resultPage').classList.add('active');
+    
+    const d = await api(`/api/exam_get_result.php?exam_id=${EXAM_ID}&session_id=${SESS_ID}&user_id=${user.id}`);
+    if (!d) {
+        document.getElementById('resultSummary').innerHTML = `
+            <div style="padding:30px;color:#888">
+                <div style="font-size:3em;margin-bottom:10px">❌</div>
+                <h3>خطا در دریافت نتیجه</h3>
+                <p style="margin-top:8px;font-size:.88em">لطفاً دوباره تلاش کنید</p>
+                <button class="btn btn-dark" style="margin-top:16px" onclick="goBackToPanel()">← بازگشت به پنل</button>
+            </div>`;
+        return;
+    }
+
+    if (!d.result_available) {
+        document.getElementById('resultSummary').innerHTML = `
+            <div style="padding:30px;color:#888">
+                <div style="font-size:3em;margin-bottom:10px">⏳</div>
+                <h3>آزمون تحویل داده شد</h3>
+                <p style="margin-top:8px;font-size:.88em">نتایج در تاریخ ${d.exam?.result_publish_at || 'زمان اعلام‌شده'} منتشر می‌شود</p>
+                <button class="btn btn-dark" style="margin-top:16px" onclick="goBackToPanel()">← بازگشت به پنل</button>
+            </div>`;
+        return;
+    }
+
+    renderFullResult(d);
+}
+
+function setupPDF() {
+    document.getElementById('onlineContent').style.display = 'none';
+    document.getElementById('pdfContent').style.display   = 'flex';
+    const sidebar = document.getElementById('qSidebar');
+    if (sidebar) sidebar.style.display = 'none';
+    
+    if (examData.pdf_questions) {
+        let pdfPath = examData.pdf_questions;
+        if (!pdfPath.startsWith('/') && !pdfPath.startsWith('http')) {
+            pdfPath = '/' + pdfPath;
+        }
+        document.getElementById('pdfFrame').src = pdfPath;
+    }
+    renderAKList();
+}
+
+function renderAKList() {
+    const optColors = ['','sel-1','sel-2','sel-3','sel-4','sel-5'];
+    const optCount  = parseInt(examData.options_count) || 4;
+    let h = '';
+    questions.forEach(q => {
+        const qid  = q.id;
+        const sel  = answers[qid]?.selected || 0;
+        let optsHtml = '';
+        for (let i = 1; i <= optCount; i++) {
+            optsHtml += `<button class="ak-opt-btn ${sel===i?optColors[i]:''}" onclick="selectPDFAnswer(${qid},${i},this)">${i}</button>`;
+        }
+        h += `<div class="ak-item"><div class="ak-num">${q.question_number}</div><div class="ak-opts">${optsHtml}</div></div>`;
+    });
+    document.getElementById('akList').innerHTML = h;
+}
+
+function selectPDFAnswer(qid, opt, btn) {
+    const prev = answers[qid]?.selected || 0;
+    if (!answers[qid]) answers[qid] = {selected:0,marked:0,time_spent:0};
+    answers[qid].selected = prev === opt ? 0 : opt;
+    const row  = btn.closest('.ak-item');
+    row.querySelectorAll('.ak-opt-btn').forEach(b => b.className = 'ak-opt-btn');
+    if (answers[qid].selected) {
+        const optColors = ['','sel-1','sel-2','sel-3','sel-4','sel-5'];
+        btn.className = 'ak-opt-btn ' + (optColors[opt] || '');
+    }
+    const dot = document.querySelector(`.q-dot[data-qid="${qid}"]`);
+    if (dot) {
+        dot.classList.toggle('answered', !!answers[qid].selected);
+    }
+    saveLocal();
+    if (isOnline) debounceSave();
+}
+
+function setupOnline() {
+    renderQuestion(0);
+}
+
+function renderQuestion(idx) {
+    if (!questions.length) return;
+    idx = Math.max(0, Math.min(idx, questions.length - 1));
+    currentIdx = idx;
+    const q    = questions[idx];
+    const qid  = q.id;
+
+    if (qStartTime) {
+        const ts = Math.floor((Date.now() - qStartTime) / 1000);
+        const prevQid = questions[idx === 0 ? 0 : idx - 1]?.id;
+        if (prevQid && answers[prevQid]) {
+            answers[prevQid].time_spent = (answers[prevQid].time_spent || 0) + ts;
+        }
+    }
+    qStartTime = Date.now();
+
+    document.getElementById('qNumberBadge').textContent = `سوال ${toFarsiNum(q.question_number)}`;
+    document.getElementById('qLessonTag').textContent   = q.lesson_name || '';
+    document.getElementById('qText').innerHTML          = esc(q.question_text || '');
+
+    const imgWrap = document.getElementById('qImageWrap');
+    imgWrap.innerHTML = q.question_image ? `<img src="/${esc(q.question_image)}" class="q-image" alt="">` : '';
+
+    const optLabels = ['①','②','③','④','⑤'];
+    const optFields = ['option_1','option_2','option_3','option_4','option_5'];
+    const optCount  = parseInt(examData.options_count) || 4;
+    const sel       = answers[qid]?.selected || 0;
+    let optsHtml    = '';
+    for (let i = 0; i < optCount; i++) {
+        const txt = q[optFields[i]] || '';
+        if (!txt) continue;
+        optsHtml += `<button class="option-btn ${sel===i+1?'selected':''}" onclick="selectOption(${qid},${i+1},this)">
+            <span class="opt-label">${optLabels[i]}</span>
+            <span>${esc(txt)}</span>
+        </button>`;
+    }
+    document.getElementById('optionsGrid').innerHTML = optsHtml;
+
+    const markBtn = document.getElementById('markBtn');
+    markBtn.className = 'mark-btn' + (answers[qid]?.marked ? ' marked' : '');
+
+    document.getElementById('prevBtn').disabled = idx === 0 || !examData.allow_back;
+    document.getElementById('nextBtn').textContent = idx === questions.length - 1 ? 'پایان' : 'بعدی ▶';
+
+    document.querySelectorAll('.q-dot').forEach(d => d.classList.remove('active'));
+    const activeDot = document.querySelector(`.q-dot[data-idx="${idx}"]`);
+    if (activeDot) { activeDot.classList.add('active'); activeDot.scrollIntoView({block:'nearest'}); }
+}
+
+function selectOption(qid, opt, btn) {
+    if (!answers[qid]) answers[qid] = {selected:0,marked:0,time_spent:0};
+    const prev = answers[qid].selected;
+    answers[qid].selected = prev === opt ? 0 : opt;
+    document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+    if (answers[qid].selected) btn.classList.add('selected');
+    updateQDot(qid);
+    saveLocal();
+    if (isOnline) debounceSave();
+}
+
+function clearAnswer() {
+    const q = questions[currentIdx]; if (!q) return;
+    if (answers[q.id]) answers[q.id].selected = 0;
+    document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+    updateQDot(q.id);
+    saveLocal();
+}
+
+function toggleMark() {
+    const q = questions[currentIdx]; if (!q) return;
+    if (!answers[q.id]) answers[q.id] = {selected:0,marked:0,time_spent:0};
+    answers[q.id].marked = answers[q.id].marked ? 0 : 1;
+    const btn = document.getElementById('markBtn');
+    btn.className = 'mark-btn' + (answers[q.id].marked ? ' marked' : '');
+    updateQDot(q.id);
+    saveLocal();
+}
+
+function goQuestion(dir) {
+    const next = currentIdx + dir;
+    if (next < 0 || next >= questions.length) {
+        if (dir > 0) openConfirm();
+        return;
+    }
+    renderQuestion(next);
+}
+
+function renderQGrid() {
+    let h = '';
+    questions.forEach((q, i) => {
+        const qid = q.id;
+        const a   = answers[qid] || {};
+        const cls = a.marked ? 'marked' : a.selected ? 'answered' : '';
+        h += `<button class="q-dot ${cls}" data-qid="${qid}" data-idx="${i}" onclick="goToQ(${i})">${q.question_number}</button>`;
+    });
+    document.getElementById('qGrid').innerHTML = h;
+}
+
+function updateQDot(qid) {
+    const dot = document.querySelector(`.q-dot[data-qid="${qid}"]`);
+    if (!dot) return;
+    const a = answers[qid] || {};
+    dot.className = 'q-dot' + (a.marked?' marked':a.selected?' answered':'') + (dot.classList.contains('active')?' active':'');
+}
+
+function goToQ(idx) {
+    if (examData?.exam_type === 'pdf') return;
+    renderQuestion(idx);
+}
+
+function startTimer() {
+    if (!examData.show_timer) return;
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+        timerSec--;
+        updateTimerDisplay();
+        if (timerSec <= 0) { clearInterval(timerInterval); autoSubmit(); }
+    }, 1000);
+}
+
+function updateTimerDisplay() {
+    const h = Math.floor(timerSec / 3600);
+    const m = Math.floor((timerSec % 3600) / 60);
+    const s = timerSec % 60;
+    const pad = n => String(n).padStart(2,'0');
+    const text = h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+    const el   = document.getElementById('timerDisplay');
+    el.textContent = text;
+    el.className   = 'exam-timer' + (timerSec < 300 ? ' danger' : timerSec < 600 ? ' warning' : '');
+}
+
+function autoSubmit() {
+    showSaveIndicator('⏰ زمان آزمون تمام شد — در حال ثبت خودکار');
+    submitExam(true);
+}
+
+let saveDebounce = null;
+function debounceSave() {
+    clearTimeout(saveDebounce);
+    saveDebounce = setTimeout(saveAnswersToServer, 3000);
+}
+
+function startAutoSave() {
+    if (!examData.auto_save) return;
+    autoSaveInterval = setInterval(() => {
+        saveLocal();
+        if (isOnline) saveAnswersToServer();
+        else pendingSave = true;
+    }, 30000);
+}
+
+async function saveAnswersToServer() {
+    const payload = Object.entries(answers).map(([qid, a]) => ({
+        question_id: parseInt(qid), selected_option: a.selected || null,
+        is_marked: a.marked || 0, time_spent: a.time_spent || 0
+    }));
+    const r = await api('/api/exam_save_answer.php', {method:'POST', body:JSON.stringify({
+        session_id: SESS_ID, exam_id: EXAM_ID, answers: payload, is_batch: true, user_id: user.id
+    })});
+    if (r?.success) showSaveIndicator();
+    else if (!isOnline) { pendingSave = true; }
+}
+
+function openConfirm() {
+    const answered  = Object.values(answers).filter(a => a.selected).length;
+    const marked    = Object.values(answers).filter(a => a.marked).length;
+    const unanswered= questions.length - answered;
+    document.getElementById('confirmStats').innerHTML = `
+        <div class="cstat"><div class="cstat-n" style="color:#27ae60">${answered}</div><div class="cstat-l">پاسخ داده</div></div>
+        <div class="cstat"><div class="cstat-n" style="color:#e74c3c">${unanswered}</div><div class="cstat-l">پاسخ نداده</div></div>
+        <div class="cstat"><div class="cstat-n" style="color:#f39c12">${marked}</div><div class="cstat-l">علامت‌دار</div></div>`;
+    document.getElementById('confirmOverlay').classList.add('open');
+}
+function closeConfirm() { document.getElementById('confirmOverlay').classList.remove('open'); }
+
+async function submitExam(auto = false) {
+    clearInterval(timerInterval);
+    clearInterval(autoSaveInterval);
+    closeConfirm();
+    showSaveIndicator('📤 در حال ارسال...');
+
+    const timeSpent = Math.floor((Date.now() - examStartTime) / 1000);
+    const payload   = Object.entries(answers).map(([qid, a]) => ({
+        question_id: parseInt(qid), selected_option: a.selected || null,
+        is_marked: a.marked || 0, time_spent: a.time_spent || 0
+    }));
+
+    saveLocal();
+
+    let r = null;
+    let retries = 3;
+    while (retries > 0 && !r?.success) {
+        r = await api('/api/exam_submit.php', {method:'POST', body:JSON.stringify({
+            session_id: SESS_ID, exam_id: EXAM_ID,
+            answers: payload, time_spent: timeSpent, user_id: user.id
+        })});
+        if (!r?.success) { await new Promise(res => setTimeout(res, 2000)); retries--; }
+    }
+
+    if (r?.success) {
+        clearLocal();
+        window.removeEventListener('beforeunload', ()=>{});
+        showResult(r.result);
+    } else {
+        showSaveIndicator('❌ خطا در ارسال — دوباره تلاش کنید');
+        if (auto) {
+            setTimeout(() => submitExam(true), 5000);
+        } else {
+            document.getElementById('submitBtn').disabled = false;
+        }
+    }
+}
+
+async function showResult(quickResult = null) {
+    document.getElementById('examLayout').style.display = 'none';
+    document.getElementById('resultPage').classList.add('active');
+
+    if (quickResult) {
+        renderQuickResult(quickResult);
+    }
+
+    const d = await api(`/api/exam_get_result.php?exam_id=${EXAM_ID}&session_id=${SESS_ID}&user_id=${user.id}`);
+    if (!d) {
+        document.getElementById('resultSummary').innerHTML += `
+            <div style="padding:20px;color:#888">
+                <p>⚠️ خطا در دریافت جزئیات نتیجه</p>
+                <button class="btn btn-dark" style="margin-top:16px" onclick="goBackToPanel()">← بازگشت به پنل</button>
+            </div>`;
+        return;
+    }
+
+    if (!d.result_available) {
+        document.getElementById('resultSummary').innerHTML = `
+            <div style="padding:30px;color:#888">
+                <div style="font-size:3em;margin-bottom:10px">⏳</div>
+                <h3>آزمون تحویل داده شد</h3>
+                <p style="margin-top:8px;font-size:.88em">نتایج در تاریخ ${d.exam?.result_publish_at || 'زمان اعلام‌شده'} منتشر می‌شود</p>
+                <button class="btn btn-dark" style="margin-top:16px" onclick="goBackToPanel()">← بازگشت به پنل</button>
+            </div>`;
+        return;
+    }
+
+    renderFullResult(d);
+}
+
+function renderQuickResult(r) {
+    const pct   = r.percentage || 0;
+    const color = pct >= 60 ? '#27ae60' : pct >= 40 ? '#f39c12' : '#e74c3c';
+    document.getElementById('resultSummary').innerHTML = `
+        <div class="score-circle" style="border-color:${color}">
+            <div class="score-pct" style="color:${color}">${pct}%</div>
+            <div class="score-label">درصد</div>
+        </div>
+        <div class="stats-row">
+            <div class="stat-box"><div class="stat-n" style="color:#27ae60">${r.correct}</div><div class="stat-l">✅ صحیح</div></div>
+            <div class="stat-box"><div class="stat-n" style="color:#e74c3c">${r.wrong}</div><div class="stat-l">❌ غلط</div></div>
+            <div class="stat-box"><div class="stat-n" style="color:#888">${r.unanswered}</div><div class="stat-l">⭕ نزده</div></div>
+            <div class="stat-box"><div class="stat-n" style="color:#1e3c72">${r.raw_score?.toFixed(2)}</div><div class="stat-l">📝 نمره</div></div>
+        </div>
+        <button class="btn btn-dark" style="margin-top:16px" onclick="goBackToPanel()">← بازگشت به پنل</button>`;
+}
+
+function renderFullResult(d) {
+    const r   = d.result;
+    if (!r) return;
+    const pct = parseFloat(r.percentage || 0);
+    const color = pct >= 60 ? '#27ae60' : pct >= 40 ? '#f39c12' : '#e74c3c';
+
+    document.getElementById('resultSummary').innerHTML = `
+        <div class="score-circle" style="border-color:${color}">
+            <div class="score-pct" style="color:${color}">${pct}%</div>
+            <div class="score-label">درصد کل</div>
+        </div>
+        <h2 style="color:#1e3c72;margin:10px 0">${d.exam?.title || ''}</h2>
+        <div class="stats-row">
+            <div class="stat-box"><div class="stat-n" style="color:#27ae60">${r.correct}</div><div class="stat-l">✅ صحیح</div></div>
+            <div class="stat-box"><div class="stat-n" style="color:#e74c3c">${r.wrong}</div><div class="stat-l">❌ غلط</div></div>
+            <div class="stat-box"><div class="stat-n" style="color:#888">${r.unanswered}</div><div class="stat-l">⭕ نزده</div></div>
+            <div class="stat-box"><div class="stat-n" style="color:#1e3c72">${parseFloat(r.final_score||0).toFixed(2)}</div><div class="stat-l">📝 نمره</div></div>
+            ${d.rank?`<div class="stat-box"><div class="stat-n" style="color:#8e44ad">${d.rank}</div><div class="stat-l">🏆 رتبه</div></div>`:''}
+            ${d.total_participants?`<div class="stat-box"><div class="stat-n" style="color:#3b82f6">${d.total_participants}</div><div class="stat-l">👥 شرکت‌کننده</div></div>`:''}
+        </div>
+        <button class="btn btn-dark" style="margin-top:16px" onclick="goBackToPanel()">← بازگشت به پنل</button>`;
+
+    if (d.lesson_results?.length) {
+        document.getElementById('lessonResultsCard').style.display = 'block';
+        document.getElementById('lessonResultsContent').innerHTML = d.lesson_results.map(l => {
+            const p   = parseFloat(l.percentage || 0);
+            const clr = p >= 60 ? '#27ae60' : p >= 40 ? '#f39c12' : '#e74c3c';
+            return `<div class="lesson-bar">
+                <div class="l-name">${esc(l.lesson_name)}</div>
+                <div class="l-bar-wrap"><div class="l-bar" style="width:${p}%;background:${clr}"></div></div>
+                <div class="l-pct" style="color:${clr}">${p}%</div>
+            </div>`;
+        }).join('');
+    }
+
+    if (d.subgroup_results?.length) {
+        document.getElementById('subgroupResultsCard').style.display = 'block';
+        document.getElementById('subgroupResultsContent').innerHTML = `
+            <table style="width:100%;border-collapse:collapse;font-size:.88em">
+            <thead><tr><th style="padding:8px;background:#f8f9fa">زیرگروه</th><th style="padding:8px;background:#f8f9fa">امتیاز</th><th style="padding:8px;background:#f8f9fa">تراز</th></tr></thead>
+            <tbody>${d.subgroup_results.map(s=>`<tr><td style="padding:8px;text-align:center">${esc(s.subgroup_name)}</td><td style="padding:8px;text-align:center;font-weight:bold;color:#1e3c72">${parseFloat(s.score||0).toFixed(1)}</td><td style="padding:8px;text-align:center;color:#8e44ad;font-weight:bold">${s.traz||'-'}</td></tr>`).join('')}</tbody>
+            </table>`;
+    }
+
+    if (d.answer_available && d.user_answers?.length) {
+        document.getElementById('answerReviewCard').style.display = 'block';
+        const optLabels = ['①','②','③','④','⑤'];
+        document.getElementById('answerReviewContent').innerHTML = d.user_answers.map(a => {
+            const isCorrect  = a.selected_option == a.correct_answer;
+            const isSkipped  = !a.selected_option;
+            const cls = isSkipped ? 'skip-ans' : isCorrect ? 'correct-ans' : 'wrong-ans';
+            const icon= isSkipped ? '⭕' : isCorrect ? '✅' : '❌';
+            return `<div class="answer-review ${cls}">
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                    <strong>سوال ${a.question_number}</strong>
+                    <span>${icon} پاسخ شما: ${a.selected_option?optLabels[a.selected_option-1]:'نزده'} | صحیح: ${optLabels[a.correct_answer-1]||'-'}</span>
+                </div>
+                <div style="font-size:.85em;color:#555;margin-bottom:4px">${esc((a.question_text||'').substring(0,100))}${(a.question_text||'').length>100?'...':''}</div>
+                ${a.explanation?`<div style="font-size:.8em;color:#7a5c00;margin-top:4px;padding:6px;background:rgba(243,156,18,.1);border-radius:6px">💡 ${esc(a.explanation)}</div>`:''}
+                ${a.lesson_name?`<div style="font-size:.75em;color:#888;margin-top:4px">📚 ${esc(a.lesson_name)}</div>`:''}
+            </div>`;
+        }).join('');
+    }
+}
+
+initExam();
+</script>
+</body>
+</html>

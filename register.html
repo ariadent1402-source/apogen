@@ -1,0 +1,190 @@
+﻿<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ثبت‌نام | آپوژن</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico">
+    <style>
+        /* استایل‌ها مانند قبل (بدون تغییر) */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'B Nazanin', 'Tahoma', sans-serif; }
+        body { background: linear-gradient(135deg, #f5f7fc 0%, #e8edf5 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .register-container { max-width: 1100px; width: 100%; background: white; border-radius: 30px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.1); display: flex; flex-wrap: wrap; position: relative; }
+        .back-home { position: absolute; top: 20px; right: 20px; text-decoration: none; color: #37DEC0; font-weight: bold; background: rgba(255,255,255,0.8); padding: 6px 14px; border-radius: 30px; z-index: 10; }
+        .register-image { flex: 1; background: #37DEC0; display: flex; align-items: center; justify-content: center; padding: 40px; min-height: 300px; }
+        .register-image img { width: 100%; max-width: 400px; height: auto; border-radius: 20px; object-fit: cover; }
+        .register-form { flex: 1; padding: 40px; }
+        .register-form h2 { color: #1e3c72; margin-bottom: 25px; font-size: 28px; }
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; margin-bottom: 8px; font-weight: bold; color: #2c3e50; }
+        .input-group input { width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 16px; }
+        .input-group input:focus { border-color: #37DEC0; outline: none; }
+        .otp-group { display: flex; gap: 10px; margin-top: 5px; }
+        .btn { background: #37DEC0; color: white; border: none; padding: 12px; border-radius: 30px; font-weight: bold; font-size: 16px; cursor: pointer; width: 100%; transition: 0.3s; }
+        .btn:hover { background: #2bbca0; transform: translateY(-2px); }
+        .btn-outline { background: transparent; border: 2px solid #37DEC0; color: #37DEC0; }
+        .message { margin-top: 15px; text-align: center; color: #e74c3c; }
+        .login-link { text-align: center; margin-top: 20px; }
+        .login-link a { color: #37DEC0; text-decoration: none; }
+        @media (max-width: 768px) {
+            .register-container { flex-direction: column; }
+            .register-image { order: -1; padding: 20px; min-height: auto; }
+            .register-image img { max-width: 100%; }
+            .back-home { background: rgba(255,255,255,0.8); color: #37DEC0; top: 15px; right: 15px; }
+            .register-form { padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+<div class="register-container">
+    <a href="index.html" class="back-home">← بازگشت به صفحه اصلی</a>
+    <div class="register-image">
+        <img src="uploads/register-bg.jpg" alt="ثبت نام در آپوژن" onerror="this.src='https://placehold.co/500x500/37DEC0/white?text=آپوژن'">
+    </div>
+    <div class="register-form">
+        <h2>عضویت در آپوژن</h2>
+        <div class="input-group">
+            <label>شماره موبایل</label>
+            <input type="tel" id="phone" placeholder="مثال: 09123456789">
+        </div>
+        <div class="input-group">
+            <label>رمز عبور</label>
+            <input type="password" id="password" placeholder="حداقل ۶ کاراکتر">
+        </div>
+        <div class="input-group" id="otpSection" style="display: none;">
+            <label>کد تأیید</label>
+            <div class="otp-group">
+                <input type="text" id="otp" placeholder="کد ۶ رقمی">
+                <button id="verifyOtpBtn" class="btn" style="width: auto; padding: 0 20px;">تأیید</button>
+            </div>
+        </div>
+        <button id="sendOtpBtn" class="btn">ارسال کد تأیید</button>
+        <div id="registerMessage" class="message"></div>
+        <div class="login-link">
+            قبلاً عضو شده‌اید؟ <a href="login.html">ورود به حساب</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    let verificationId = null; // ذخیره شناسه درخواست ارسال کد (برای تأیید)
+    let timerInterval = null;
+
+    function showMessage(msg, isError = true) {
+        const msgDiv = document.getElementById('registerMessage');
+        msgDiv.innerText = msg;
+        msgDiv.style.color = isError ? '#e74c3c' : '#27ae60';
+        setTimeout(() => { if (msgDiv.innerText === msg) msgDiv.innerText = ''; }, 5000);
+    }
+
+    async function sendOtp() {
+        const phone = document.getElementById('phone').value.trim();
+        if (!/^09[0-9]{9}$/.test(phone)) {
+            showMessage('شماره موبایل نامعتبر است');
+            return;
+        }
+        const password = document.getElementById('password').value;
+        if (password.length < 6) {
+            showMessage('رمز عبور باید حداقل ۶ کاراکتر باشد');
+            return;
+        }
+
+        const sendBtn = document.getElementById('sendOtpBtn');
+        sendBtn.disabled = true;
+        sendBtn.innerText = 'در حال ارسال...';
+
+        try {
+            const response = await fetch('/api/send_sms.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone })
+            });
+            const data = await response.json();
+            if (data.success) {
+                verificationId = data.verificationId;
+                showMessage('کد تأیید به شماره شما ارسال شد', false);
+                document.getElementById('otpSection').style.display = 'block';
+                startTimer(120); // ۲ دقیقه تایمر
+            } else {
+                showMessage(data.error || 'خطا در ارسال کد');
+                sendBtn.disabled = false;
+                sendBtn.innerText = 'ارسال کد تأیید';
+            }
+        } catch (err) {
+            showMessage('خطا در ارتباط با سرور');
+            sendBtn.disabled = false;
+            sendBtn.innerText = 'ارسال کد تأیید';
+        }
+    }
+
+    function startTimer(seconds) {
+        const sendBtn = document.getElementById('sendOtpBtn');
+        let remaining = seconds;
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            if (remaining <= 0) {
+                clearInterval(timerInterval);
+                sendBtn.disabled = false;
+                sendBtn.innerText = 'ارسال مجدد کد';
+            } else {
+                sendBtn.innerText = `ارسال مجدد (${remaining}s)`;
+                remaining--;
+            }
+        }, 1000);
+    }
+
+    async function verifyOtp() {
+        const otp = document.getElementById('otp').value.trim();
+        if (!otp || otp.length !== 6) {
+            showMessage('کد ۶ رقمی را وارد کنید');
+            return;
+        }
+        const verifyBtn = document.getElementById('verifyOtpBtn');
+        verifyBtn.disabled = true;
+        verifyBtn.innerText = 'در حال بررسی...';
+
+        try {
+            const response = await fetch('/api/verify_sms.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ verificationId, code: otp })
+            });
+            const data = await response.json();
+            if (data.success) {
+                // کد تأیید شد، حالا ثبت‌نام نهایی
+                const phone = document.getElementById('phone').value.trim();
+                const password = document.getElementById('password').value;
+                const registerRes = await fetch('/api/register.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone, password })
+                });
+                const registerData = await registerRes.json();
+                if (registerData.success) {
+                    showMessage('ثبت‌نام با موفقیت انجام شد! در حال انتقال به صفحه ورود...', false);
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                } else {
+                    showMessage(registerData.error || 'خطا در ثبت‌نام');
+                    verifyBtn.disabled = false;
+                    verifyBtn.innerText = 'تأیید';
+                }
+            } else {
+                showMessage(data.error || 'کد تأیید نامعتبر است');
+                verifyBtn.disabled = false;
+                verifyBtn.innerText = 'تأیید';
+            }
+        } catch (err) {
+            showMessage('خطا در ارتباط با سرور');
+            verifyBtn.disabled = false;
+            verifyBtn.innerText = 'تأیید';
+        }
+    }
+
+    document.getElementById('sendOtpBtn').onclick = sendOtp;
+    document.getElementById('verifyOtpBtn').onclick = verifyOtp;
+</script>
+</body>
+</html>

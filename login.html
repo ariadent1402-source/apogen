@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ورود | آپوژن</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family: 'B Nazanin', 'Tahoma', sans-serif; }
+        body {
+            background: linear-gradient(135deg, #f5f7fc 0%, #e8edf5 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-container {
+            max-width: 450px;
+            width: 100%;
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            text-align: center;
+            position: relative;
+        }
+        .back-home {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            text-decoration: none;
+            color: #37DEC0;
+            font-weight: bold;
+        }
+        .login-container h2 {
+            color: #1e3c72;
+            margin-bottom: 25px;
+            font-size: 28px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+            text-align: right;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+        }
+        .btn {
+            background: #37DEC0;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+        }
+        .message {
+            color: #e74c3c;
+            margin-top: 15px;
+        }
+        .register-link {
+            margin-top: 20px;
+        }
+        .register-link a {
+            color: #37DEC0;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+<div class="login-container">
+    <a href="index.html" class="back-home">← بازگشت به صفحه اصلی</a>
+    <h2>ورود به آپوژن</h2>
+    <div class="input-group">
+        <input type="text" id="loginUser" placeholder="شماره موبایل">
+    </div>
+    <div class="input-group">
+        <input type="password" id="loginPass" placeholder="رمز عبور">
+    </div>
+    <button id="loginBtn" class="btn">ورود</button>
+    <div id="loginMessage" class="message"></div>
+    <div class="register-link">
+        حساب ندارید؟ <a href="register.html">ثبت‌نام کنید</a>
+    </div>
+</div>
+
+<script>
+    document.getElementById('loginBtn').onclick = async () => {
+        const phone = document.getElementById('loginUser').value.trim();
+        const password = document.getElementById('loginPass').value.trim();
+        try {
+            const response = await fetch('/api/login.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone, password })
+            });
+            const result = await response.json();
+            if (result.success) {
+                localStorage.setItem('currentUser', JSON.stringify(result.user));
+                // اگر کاربر نقش مدیریتی دارد (is_admin = true) به پنل مدیریت هدایت شود
+                if (result.user.is_admin) {
+                    window.location.href = 'admin-panel.html';
+                } else {
+                    window.location.href = 'student-panel.html';
+                }
+            } else {
+                document.getElementById('loginMessage').innerText = result.error || 'خطا در ورود';
+            }
+        } catch (error) {
+            console.error(error);
+            document.getElementById('loginMessage').innerText = 'خطا در ارتباط با سرور';
+        }
+    };
+</script>
+</body>
+</html>
